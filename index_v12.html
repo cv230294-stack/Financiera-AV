@@ -1,0 +1,3060 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Financiera A&amp;V — Microcréditos USDT</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: #ecfdf5;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --shadow-btn: 0 4px 12px rgba(5, 150, 105, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 18px 14px 44px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1.5px solid #d1fae5;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .client-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 7px;
+      margin-bottom: 16px;
+    }
+
+    .nav-screen-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 11px;
+      padding: 10px 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: none;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .nav-screen-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .nav-screen-btn.active {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      box-shadow: var(--shadow-btn);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero-card {
+      text-align: center;
+      padding: 34px 22px;
+    }
+
+    .hero-logo {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      background: #ffffff;
+      border: 1.5px solid #a7f3d0;
+      box-shadow: 0 10px 24px rgba(5, 150, 105, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .limit-banner {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 10px 24px rgba(5, 150, 105, 0.22);
+      margin-bottom: 16px;
+    }
+
+    .limit-banner-sub {
+      font-size: 0.82rem;
+      opacity: 0.9;
+      font-weight: 600;
+    }
+
+    .limit-banner-amount {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin: 4px 0 8px;
+    }
+
+    .limit-banner-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .badge-white-pill {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .limit-icon-box {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .method-selector {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .method-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 13px;
+      background: #ffffff;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .method-option.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .method-option input[type="radio"] {
+      width: auto;
+      margin: 3px 0 0;
+      accent-color: var(--accent);
+    }
+
+    .method-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+      display: block;
+    }
+
+    .method-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .quick-tramos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .tramo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .tramo-card:hover {
+      transform: translateY(-2px);
+      border-color: #a7f3d0;
+      box-shadow: var(--shadow-md);
+    }
+
+    .tramo-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .tramo-name {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .tramo-principal {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .tramo-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tramo-rows {
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.83rem;
+    }
+
+    .tramo-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tramo-row span:first-child {
+      color: var(--muted);
+    }
+
+    .tramo-row span:last-child {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .step-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-title {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .step-desc {
+      font-size: 0.81rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .card h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 18px;
+      margin-bottom: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .card p.desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .landing-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .full-col {
+      grid-column: 1 / -1;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-value {
+      font-size: 1.32rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 5px;
+      margin-top: 8px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.93rem;
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="file"] {
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      background: var(--surface-2);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      box-shadow: var(--shadow-btn);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-2);
+      border-color: #94a3b8;
+    }
+
+    .btn-ghost-admin {
+      background: transparent;
+      color: #94a3b8;
+      border: 1px solid transparent;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 9px;
+      box-shadow: none;
+    }
+
+    .btn-ghost-admin:hover {
+      color: #475569;
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      border-radius: 10px;
+    }
+
+    .btn-xs {
+      padding: 4px 8px;
+      font-size: 0.74rem;
+      border-radius: 8px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: var(--shadow-btn);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 4px;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+      background: var(--surface-2);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .badge-ok {
+      background: var(--accent-soft);
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+
+    .badge-warn {
+      background: var(--warn-soft);
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+
+    .badge-err {
+      background: var(--danger-soft);
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 0.89rem;
+      font-weight: 600;
+    }
+
+    .alert-ok {
+      background: var(--accent-soft);
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+
+    .alert-err {
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .subtext {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .photo-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-top: 8px;
+      background: #ffffff;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.16);
+    }
+
+    .info-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      margin-top: 10px;
+    }
+
+    .usdt-rule-box {
+      background: var(--accent-soft);
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      margin-top: 12px;
+      text-align: left;
+    }
+
+    .mora-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .footer-discrete {
+      margin-top: 28px;
+      padding: 8px 4px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    @media (max-width: 640px) {
+      .client-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .method-selector {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 28L13.5 9L21 28" stroke="#059669" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M8.8 22H18.2" stroke="#059669" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M18.5 9L25.2 28L31.5 9" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Financiera A&amp;V</h1>
+          <p>Microcréditos en USDT · 2 cuotas · Mora 4 USDT desde 3 días</p>
+        </div>
+      </div>
+      <div id="sessionBar" class="actions" style="margin-top:0;">
+        <span class="pill"><span class="pill-dot"></span><span id="sessionStatus">Listo</span></span>
+        <button type="button" class="btn-secondary btn-sm hidden" id="btnLogout">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <div id="globalNotice" class="alert hidden"></div>
+
+    <!-- INICIO LIMPIO -->
+    <section id="authView">
+      <div class="card hero-card">
+        <div class="hero-logo" aria-hidden="true">
+          <svg width="42" height="42" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5.5 28.5L13.2 8.5L20.8 28.5" stroke="#059669" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M8.4 22.2H18.0" stroke="#059669" stroke-width="3" stroke-linecap="round"/>
+            <path d="M18.2 8.5L25.2 28.5L31.8 8.5" stroke="#0f172a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2>Financiera A&amp;V</h2>
+        <p class="desc">Créditos desde 20 hasta 200 USDT · Pago en 2 cuotas · Mora de 4 USDT al tener 3 o más días de atraso.</p>
+        <div class="usdt-rule-box">
+          <strong>Reglas clave en USDT:</strong> Así como recibes el desembolso en <strong>USDT</strong>, el pago de tus <strong>2 cuotas</strong> y del saldo total debe realizarse íntegramente en <strong>USDT</strong> por los canales oficiales indicados. Si el día de pago presentas <strong>al menos 3 días de atraso</strong>, aplica una mora de <strong>4 USDT</strong>.
+        </div>
+        <div class="landing-actions">
+          <button type="button" class="btn-primary" id="btnShowLogin">Iniciar sesión</button>
+          <button type="button" class="btn-secondary" id="btnShowRegister">Registrarse</button>
+        </div>
+      </div>
+
+      <!-- PANEL INICIAR SESIÓN -->
+      <div class="card hidden" id="panelLogin">
+        <h2>Iniciar sesión</h2>
+        <p class="desc">Ingresa con tu documento o correo registrado y tu contraseña.</p>
+        <form id="loginForm">
+          <label for="loginId">Documento o correo registrado</label>
+          <input type="text" id="loginId" placeholder="Ej. V-20111222 o correo@ejemplo.com" required />
+          <label for="loginPassword">Contraseña</label>
+          <input type="password" id="loginPassword" placeholder="Tu contraseña" required />
+          <div class="actions">
+            <button type="submit" class="btn-primary">Entrar</button>
+            <button type="button" class="btn-secondary" id="btnCancelLogin">Volver</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- PANEL REGISTRO KYC -->
+      <div class="card hidden" id="panelRegister">
+        <h2>Registro de usuario</h2>
+        <p class="desc">Completa tus datos personales, dirección, datos de desembolso y documentos.</p>
+        <form id="registerForm">
+          <h3>1. Datos personales</h3>
+          <div class="form-grid">
+            <div>
+              <label for="regName">Nombres y apellidos completos *</label>
+              <input type="text" id="regName" placeholder="Ej. Ana María Pérez" required />
+            </div>
+            <div>
+              <label for="regDoc">Documento de identidad *</label>
+              <input type="text" id="regDoc" placeholder="Ej. V-20111222" required />
+            </div>
+            <div>
+              <label for="regPhone">Teléfono / WhatsApp *</label>
+              <input type="tel" id="regPhone" placeholder="Ej. +58 414-0000000" required />
+            </div>
+            <div>
+              <label for="regEmail">Correo electrónico *</label>
+              <input type="email" id="regEmail" placeholder="correo@ejemplo.com" required />
+            </div>
+            <div>
+              <label for="regOccupation">Ocupación *</label>
+              <input type="text" id="regOccupation" placeholder="Ej. Comerciante" required />
+            </div>
+            <div>
+              <label for="regRefContact">Contacto de referencia *</label>
+              <input type="text" id="regRefContact" placeholder="Nombre y teléfono" required />
+            </div>
+            <div>
+              <label for="regPassword">Contraseña *</label>
+              <input type="password" id="regPassword" placeholder="Crea una contraseña" minlength="4" required />
+            </div>
+          </div>
+
+          <h3>2. Dirección</h3>
+          <div class="form-grid">
+            <div>
+              <label for="regCountry">País *</label>
+              <input type="text" id="regCountry" placeholder="País" required />
+            </div>
+            <div>
+              <label for="regState">Estado / Provincia *</label>
+              <input type="text" id="regState" placeholder="Estado o provincia" required />
+            </div>
+            <div>
+              <label for="regCity">Ciudad / Municipio *</label>
+              <input type="text" id="regCity" placeholder="Ciudad o municipio" required />
+            </div>
+            <div>
+              <label for="regParish">Parroquia / Localidad *</label>
+              <input type="text" id="regParish" placeholder="Parroquia o localidad" required />
+            </div>
+            <div>
+              <label for="regSector">Sector / Urbanización / Barrio *</label>
+              <input type="text" id="regSector" placeholder="Sector o urbanización" required />
+            </div>
+            <div>
+              <label for="regStreet">Calle / Avenida *</label>
+              <input type="text" id="regStreet" placeholder="Calle o avenida" required />
+            </div>
+            <div>
+              <label for="regHouse">Casa / Edificio / Apto *</label>
+              <input type="text" id="regHouse" placeholder="Número de casa, edificio o apto" required />
+            </div>
+            <div>
+              <label for="regHousingType">Tipo de vivienda *</label>
+              <select id="regHousingType" required>
+                <option value="">Selecciona...</option>
+                <option value="Propia">Propia</option>
+                <option value="Familiar">Familiar</option>
+                <option value="Alquilada">Alquilada</option>
+              </select>
+            </div>
+            <div class="full-col">
+              <label for="regLandmark">Punto de referencia *</label>
+              <textarea id="regLandmark" placeholder="Referencia cercana para ubicar la dirección" required></textarea>
+            </div>
+          </div>
+
+          <h3>3. ¿Cómo prefieres recibir tu desembolso? (Pago Móvil o Binance)</h3>
+          <div class="form-grid">
+            <div>
+              <label for="regPreferredMethod">Método preferido *</label>
+              <select id="regPreferredMethod" required>
+                <option value="PAGO_MOVIL">Pago Móvil</option>
+                <option value="BINANCE">Binance (USDT)</option>
+              </select>
+            </div>
+            <div>
+              <label for="regPmBank">Banco Pago Móvil</label>
+              <input type="text" id="regPmBank" placeholder="Ej. Banesco / Provincial / BDV" />
+            </div>
+            <div>
+              <label for="regPmPhone">Teléfono Pago Móvil</label>
+              <input type="tel" id="regPmPhone" placeholder="Ej. 0414-0000000" />
+            </div>
+            <div>
+              <label for="regPmDoc">Cédula / RIF Pago Móvil</label>
+              <input type="text" id="regPmDoc" placeholder="Ej. V-20111222" />
+            </div>
+            <div>
+              <label for="regBinanceUid">Binance UID</label>
+              <input type="text" id="regBinanceUid" placeholder="UID de cuenta Binance" />
+            </div>
+            <div>
+              <label for="regBinanceEmail">Correo o Pay ID de Binance</label>
+              <input type="text" id="regBinanceEmail" placeholder="Correo o Pay ID" />
+            </div>
+          </div>
+
+          <h3>4. Documentos de verificación</h3>
+          <div class="form-grid">
+            <div>
+              <label for="regIdFront">Documento frontal *</label>
+              <input type="file" id="regIdFront" accept="image/*" required />
+            </div>
+            <div>
+              <label for="regIdBack">Documento reverso *</label>
+              <input type="file" id="regIdBack" accept="image/*" required />
+            </div>
+            <div>
+              <label for="regSelfie">Selfie con documento *</label>
+              <input type="file" id="regSelfie" accept="image/*" required />
+            </div>
+            <div>
+              <label for="regKycRef">Observación adicional</label>
+              <input type="text" id="regKycRef" placeholder="Opcional" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn-primary">Enviar registro</button>
+            <button type="button" class="btn-secondary" id="btnCancelRegister">Volver</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- PANEL OCULTO DE ADMINISTRACIÓN -->
+      <div class="card hidden" id="panelAdminLogin">
+        <h2>Acceso de administración</h2>
+        <p class="desc">Acceso exclusivo para administradores.</p>
+        <form id="adminLoginForm">
+          <label for="adminUser">Usuario</label>
+          <input type="text" id="adminUser" autocomplete="off" required />
+          <label for="adminPin">PIN</label>
+          <input type="password" id="adminPin" inputmode="numeric" autocomplete="off" required />
+          <div class="actions">
+            <button type="submit" class="btn-primary">Ingresar como administrador</button>
+            <button type="button" class="btn-secondary" id="btnCancelAdmin">Volver</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="footer-discrete">
+        <button type="button" class="btn-ghost-admin" id="btnShowAdmin">Ingresar como administrador</button>
+      </div>
+    </section>
+
+    <!-- VISTA CLIENTE MULTI-PANTALLA -->
+    <section id="clientView" class="hidden">
+      <nav class="client-nav" aria-label="Pantallas de la cuenta">
+        <button type="button" class="nav-screen-btn active" data-screen="screenInicio">Inicio</button>
+        <button type="button" class="nav-screen-btn" data-screen="screenCreditos">Mis créditos solicitados</button>
+        <button type="button" class="nav-screen-btn" data-screen="screenPagar">Reportar pago</button>
+        <button type="button" class="nav-screen-btn" data-screen="screenPerfil">Mi perfil</button>
+      </nav>
+
+      <div id="clientRejectionBox" class="alert alert-err hidden"></div>
+
+      <!-- PANTALLA 1: INICIO -->
+      <div id="screenInicio" class="client-screen">
+        <div class="limit-banner">
+          <div>
+            <div class="limit-banner-sub">Tu cupo disponible</div>
+            <div class="limit-banner-amount" id="cAvailQuota">0.00 USDT</div>
+            <div class="limit-banner-badges">
+              <span class="badge-white-pill" id="cLevelBadge">Nivel N0</span>
+              <span id="cMaxQuotaHint">Primer préstamo: 20 USDT · Máximo: 200 USDT</span>
+            </div>
+          </div>
+          <div class="limit-icon-box" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2"/>
+              <line x1="2" y1="10" x2="22" y2="10"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>1. ¿Cómo deseas recibir tu desembolso?</h2>
+          <p class="desc">Indica por dónde quieres que te depositemos tu crédito aprobado: Pago Móvil o Binance. Recuerda: así como recibes en USDT, debes pagar en <strong>2 cuotas en USDT</strong>.</p>
+          <div class="method-selector" id="disbursementMethodSelector">
+            <label class="method-option selected" id="optMethodPagoMovil">
+              <input type="radio" name="disbursementMethod" value="PAGO_MOVIL" checked />
+              <div>
+                <span class="method-title">Pago Móvil</span>
+                <span class="method-sub" id="summaryPmText">Banco, teléfono y cédula</span>
+              </div>
+            </label>
+            <label class="method-option" id="optMethodBinance">
+              <input type="radio" name="disbursementMethod" value="BINANCE" />
+              <div>
+                <span class="method-title">Binance (USDT)</span>
+                <span class="method-sub" id="summaryBinanceText">UID o correo / Pay ID</span>
+              </div>
+            </label>
+          </div>
+          <div class="info-box" id="disbursementDetailPreview"></div>
+        </div>
+
+        <div class="card">
+          <h2>2. Solicitar tramo rápido (20 a 200 USDT)</h2>
+          <p class="desc">Pago en <strong>2 cuotas</strong> · Ciclo de 14 días · 20% interés · Mora de <strong>4 USDT</strong> al tener al menos 3 días de atraso el día de pago. Todo en USDT.</p>
+          <div class="quick-tramos-grid" id="quickTramosGrid"></div>
+        </div>
+
+        <div class="card">
+          <h2>3. Monto personalizado (20 – 200 USDT)</h2>
+          <p class="desc">Ingresa el monto exacto en USDT que deseas solicitar dentro de tu cupo disponible.</p>
+          <form id="loanRequestForm">
+            <label for="loanAmount">Monto a solicitar (USDT)</label>
+            <input type="number" id="loanAmount" step="0.01" min="20" max="200" placeholder="Ej. 20.00" required />
+            <div class="info-box" id="loanCalcPreview">
+              Total estimado a devolver (20%): <strong>0.00 USDT</strong> · <strong>2 cuotas de 0.00 USDT</strong> · Mora: 4 USDT desde 3 días de atraso
+            </div>
+            <div class="actions">
+              <button type="submit" class="btn-primary">Solicitar crédito</button>
+              <button type="button" class="btn-secondary" id="btnGoToMyCredits">Ver mis créditos</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>¿Cómo funciona?</h2>
+          <div class="steps-grid">
+            <div class="step-item">
+              <div class="step-num">1</div>
+              <div>
+                <div class="step-title">Elige canal y monto</div>
+                <div class="step-desc">Indica Pago Móvil o Binance y solicita desde 20 hasta 200 USDT.</div>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">2</div>
+              <div>
+                <div class="step-title">Paga en 2 cuotas en USDT</div>
+                <div class="step-desc">Así como recibes en USDT, debes pagar tus 2 cuotas en USDT.</div>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">3</div>
+              <div>
+                <div class="step-title">Atento al atraso (4 USDT)</div>
+                <div class="step-desc">Con 3 o más días de atraso el día de pago se aplica mora de 4 USDT.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANTALLA 2: MIS CRÉDITOS SOLICITADOS -->
+      <div id="screenCreditos" class="client-screen hidden">
+        <div class="card">
+          <h2>Mis créditos solicitados</h2>
+          <p class="desc">Consulta el estado de tus tramos, plan de <strong>2 cuotas</strong>, mora (4 USDT desde 3 días de atraso), abonos y saldo en USDT.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Desembolso</th>
+                  <th>Capital</th>
+                  <th>2 Cuotas</th>
+                  <th>Total exigible</th>
+                  <th>Abonado</th>
+                  <th>Saldo</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="clientLoansBody"></tbody>
+            </table>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn-primary" id="btnGoToPayFromLoans">Reportar pago</button>
+            <button type="button" class="btn-secondary" id="btnGoHomeFromLoans">Ir a Inicio</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANTALLA 3: REPORTAR PAGO / PAGAR PRÉSTAMO -->
+      <div id="screenPagar" class="client-screen hidden">
+        <div class="card">
+          <h2>Reportar pago / Pagar cuota (en USDT)</h2>
+          <p class="desc">El pago debe realizarse en <strong>2 cuotas en USDT</strong>. Si el día de pago presentas <strong>al menos 3 días de atraso</strong>, aplica una mora de <strong>4 USDT</strong>.</p>
+          <form id="paymentReportForm">
+            <label for="payLoanId">Crédito / Tramo</label>
+            <select id="payLoanId" required></select>
+
+            <label for="payInstallment">Cuota correspondiente</label>
+            <select id="payInstallment" required>
+              <option value="CUOTA_1">Cuota 1 de 2</option>
+              <option value="CUOTA_2">Cuota 2 de 2</option>
+            </select>
+
+            <label for="payChannel">Canal de pago utilizado</label>
+            <select id="payChannel" required>
+              <option value="PAGO_MOVIL">Pago Móvil</option>
+              <option value="BINANCE">Binance (USDT)</option>
+            </select>
+
+            <label for="payOrderId">Order ID o referencia única</label>
+            <input type="text" id="payOrderId" placeholder="Ej. ORD-9988776655 o REF-123456" required />
+
+            <label for="payAmount">Monto abonado (USDT)</label>
+            <input type="number" id="payAmount" step="0.01" min="0.01" placeholder="Ej. 12.00" required />
+
+            <div class="actions">
+              <button type="submit" class="btn-primary">Enviar reporte de pago</button>
+              <button type="button" class="btn-secondary" id="btnGoLoansFromPay">Ver mis créditos</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- PANTALLA 4: MI PERFIL (EDITABLE) -->
+      <div id="screenPerfil" class="client-screen hidden">
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <h2 id="clientWelcome">Mi perfil</h2>
+              <p class="desc" id="clientSub" style="margin-bottom:0;"></p>
+            </div>
+            <span class="badge badge-ok" id="clientKycBadge">Verificado</span>
+          </div>
+
+          <p class="desc" style="margin-top:12px;">Si te equivocaste en tu nombre, teléfono, dirección o datos de Pago Móvil / Binance, actualízalos aquí y guarda los cambios.</p>
+
+          <form id="profileEditForm">
+            <h3>Datos personales</h3>
+            <div class="form-grid">
+              <div>
+                <label for="profName">Nombres y apellidos completos *</label>
+                <input type="text" id="profName" required />
+              </div>
+              <div>
+                <label for="profDoc">Documento de identidad *</label>
+                <input type="text" id="profDoc" required />
+              </div>
+              <div>
+                <label for="profPhone">Teléfono / WhatsApp *</label>
+                <input type="tel" id="profPhone" required />
+              </div>
+              <div>
+                <label for="profEmail">Correo electrónico *</label>
+                <input type="email" id="profEmail" required />
+              </div>
+              <div>
+                <label for="profOccupation">Ocupación *</label>
+                <input type="text" id="profOccupation" required />
+              </div>
+              <div>
+                <label for="profRefContact">Contacto de referencia *</label>
+                <input type="text" id="profRefContact" required />
+              </div>
+            </div>
+
+            <h3>Dirección</h3>
+            <div class="form-grid">
+              <div>
+                <label for="profCountry">País *</label>
+                <input type="text" id="profCountry" required />
+              </div>
+              <div>
+                <label for="profState">Estado / Provincia *</label>
+                <input type="text" id="profState" required />
+              </div>
+              <div>
+                <label for="profCity">Ciudad / Municipio *</label>
+                <input type="text" id="profCity" required />
+              </div>
+              <div>
+                <label for="profParish">Parroquia / Localidad *</label>
+                <input type="text" id="profParish" required />
+              </div>
+              <div>
+                <label for="profSector">Sector / Urbanización / Barrio *</label>
+                <input type="text" id="profSector" required />
+              </div>
+              <div>
+                <label for="profStreet">Calle / Avenida *</label>
+                <input type="text" id="profStreet" required />
+              </div>
+              <div>
+                <label for="profHouse">Casa / Edificio / Apto *</label>
+                <input type="text" id="profHouse" required />
+              </div>
+              <div>
+                <label for="profHousingType">Tipo de vivienda *</label>
+                <select id="profHousingType" required>
+                  <option value="Propia">Propia</option>
+                  <option value="Familiar">Familiar</option>
+                  <option value="Alquilada">Alquilada</option>
+                </select>
+              </div>
+              <div class="full-col">
+                <label for="profLandmark">Punto de referencia *</label>
+                <textarea id="profLandmark" required></textarea>
+              </div>
+            </div>
+
+            <h3>Datos de desembolso (Pago Móvil y Binance)</h3>
+            <div class="form-grid">
+              <div>
+                <label for="profPreferredMethod">Canal preferido *</label>
+                <select id="profPreferredMethod" required>
+                  <option value="PAGO_MOVIL">Pago Móvil</option>
+                  <option value="BINANCE">Binance (USDT)</option>
+                </select>
+              </div>
+              <div>
+                <label for="profPmBank">Banco Pago Móvil</label>
+                <input type="text" id="profPmBank" placeholder="Ej. Banesco / Provincial / BDV" />
+              </div>
+              <div>
+                <label for="profPmPhone">Teléfono Pago Móvil</label>
+                <input type="tel" id="profPmPhone" placeholder="Ej. 0414-0000000" />
+              </div>
+              <div>
+                <label for="profPmDoc">Cédula / RIF Pago Móvil</label>
+                <input type="text" id="profPmDoc" placeholder="Ej. V-20111222" />
+              </div>
+              <div>
+                <label for="profBinanceUid">Binance UID</label>
+                <input type="text" id="profBinanceUid" placeholder="UID de Binance" />
+              </div>
+              <div>
+                <label for="profBinanceEmail">Correo o Pay ID de Binance</label>
+                <input type="text" id="profBinanceEmail" placeholder="Correo o Pay ID" />
+              </div>
+            </div>
+
+            <div class="actions">
+              <button type="submit" class="btn-primary">Guardar cambios del perfil</button>
+              <button type="button" class="btn-secondary" id="btnOpenLevelsModal">Ver reglas y niveles</button>
+              <button type="button" class="btn-danger" id="btnClientLogoutRow">Cerrar sesión</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA ADMINISTRADOR -->
+    <section id="adminView" class="hidden">
+      <div class="card">
+        <h2 id="adminTitle">Panel de administración</h2>
+        <p class="desc">Revisión de solicitudes, documentos, dirección, desembolsos, 2 cuotas, mora de 4 USDT desde 3 días de atraso, pagos y caja en USDT.</p>
+        <div class="grid-3">
+          <div class="stat-box">
+            <div class="stat-label">Usuarios</div>
+            <div class="stat-value" id="admUsersCount">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Capital activo</div>
+            <div class="stat-value" id="admActiveCapital">0.00 USDT</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Ingresos validados</div>
+            <div class="stat-value" id="admValidatedIn">0.00 USDT</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-secondary btn-sm" id="btnExportJson">Exportar JSON</button>
+          <button type="button" class="btn-secondary btn-sm" id="btnImportJson">Importar JSON</button>
+          <input type="file" id="importJsonInput" accept="application/json,.json" class="hidden" />
+          <button type="button" class="btn-secondary btn-sm" id="btnExportCsv">Exportar CSV</button>
+          <button type="button" class="btn-secondary btn-sm" id="btnCashClose">Cierre de caja</button>
+          <button type="button" class="btn-danger btn-sm" id="btnResetClean">Reiniciar base limpia</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="btn-secondary tab-btn active" data-tab="tabUsers">Usuarios y KYC</button>
+        <button type="button" class="btn-secondary tab-btn" data-tab="tabLoans">Préstamos y tramos</button>
+        <button type="button" class="btn-secondary tab-btn" data-tab="tabPayments">Pagos reportados</button>
+        <button type="button" class="btn-secondary tab-btn" data-tab="tabClosures">Cierres de caja</button>
+      </div>
+
+      <div class="card" id="tabUsers">
+        <h2>Usuarios registrados</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Usuario / Contacto</th>
+                <th>Dirección</th>
+                <th>Desembolso / Documentos</th>
+                <th>Nivel / Cupo</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card hidden" id="tabLoans">
+        <h2>Préstamos y tramos (2 cuotas · Mora 4 USDT desde 3 días de atraso)</h2>
+        <p class="desc">Ajusta días de atraso el día de pago: con 3 o más días de atraso se aplica una mora de <strong>4 USDT</strong>. Cierra únicamente cuando el saldo llegue a 0.00 USDT.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID Tramo</th>
+                <th>Usuario / Canal</th>
+                <th>Capital</th>
+                <th>2 Cuotas</th>
+                <th>Exigible</th>
+                <th>Saldo</th>
+                <th>Días atraso</th>
+                <th>Estado</th>
+                <th>Cierre 0.00 USDT</th>
+              </tr>
+            </thead>
+            <tbody id="adminLoansBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card hidden" id="tabPayments">
+        <h2>Pagos reportados</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID / Ref</th>
+                <th>Usuario / Canal</th>
+                <th>Tramo / Cuota</th>
+                <th>Monto (USDT)</th>
+                <th>Estado</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="adminPaymentsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card hidden" id="tabClosures">
+        <h2>Historial de cierres de caja</h2>
+        <p class="desc">Registro de arqueos realizados en la plataforma.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha y hora</th>
+                <th>Ingresos validados</th>
+                <th>Capital activo</th>
+                <th>Operador</th>
+              </tr>
+            </thead>
+            <tbody id="adminClosuresBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODAL VER FOTOS KYC -->
+    <div id="kycModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-box">
+        <h2 id="kycModalTitle">Documentos del solicitante</h2>
+        <p class="desc" id="kycModalSub"></p>
+        <div class="photo-grid" id="kycPhotoGrid"></div>
+        <div class="actions">
+          <button type="button" class="btn-secondary" id="btnCloseKycModal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DETALLES DE NIVELES -->
+    <div id="infoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-box">
+        <h2 id="infoModalTitle">Información</h2>
+        <div id="infoModalBody" style="margin-top:10px;font-size:0.9rem;"></div>
+        <div class="actions">
+          <button type="button" class="btn-secondary" id="btnCloseInfoModal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL RECHAZAR KYC -->
+    <div id="rejectModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-box">
+        <h2 id="rejectModalTitle">Rechazar registro</h2>
+        <p class="desc">Indica el motivo por el cual no se aprueba la verificación del usuario.</p>
+        <form id="rejectKycForm">
+          <input type="hidden" id="rejectUserId" />
+          <label for="rejectReasonInput">Motivo del rechazo *</label>
+          <textarea id="rejectReasonInput" placeholder="Ej. Foto del documento borrosa o datos inconsistentes" required></textarea>
+          <div class="actions">
+            <button type="submit" class="btn-danger">Confirmar rechazo</button>
+            <button type="button" class="btn-secondary" id="btnCancelRejectModal">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL CONFIRMAR REINICIO -->
+    <div id="confirmResetModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-box">
+        <h2>Reiniciar base limpia</h2>
+        <p class="desc">Esta acción eliminará todos los usuarios, tramos, pagos y cierres guardados en este dispositivo. Te recomendamos exportar un respaldo JSON antes.</p>
+        <div class="actions">
+          <button type="button" class="btn-danger" id="btnConfirmResetAction">Sí, reiniciar en limpio</button>
+          <button type="button" class="btn-secondary" id="btnCancelResetModal">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Pega aquí tu URL y Anon Key de Supabase (Settings -> API)
+      const SUPABASE_URL = "https://lkcdalfpkzdmdogbokye.supabase.co";
+      const SUPABASE_ANON_KEY = "sb_publishable_rhi4w4TECNF8tit7XLzEEA_I_2YTsob";
+      const hasSupabaseConfig =
+        SUPABASE_URL.startsWith("https://") &&
+        !SUPABASE_URL.includes("lkcdalfpkzdmdogbokye") &&
+        SUPABASE_ANON_KEY.length > 20;
+      const sb = hasSupabaseConfig && window.supabase
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
+      const STORAGE_KEY = "financiera_av_pilot_v12";
+
+      const AUTHORIZED_ADMINS = {
+        "calvo": { name: "Calvo", pin: "1024" },
+        "winifer": { name: "Winifer", pin: "2706" },
+        "carlos": { name: "Carlos", pin: "2302" }
+      };
+
+      const LEVEL_QUOTAS = {
+        0: 0,
+        1: 20,
+        2: 50,
+        3: 90,
+        4: 140,
+        5: 200
+      };
+
+      const MIN_LOAN = 20;
+      const MAX_LOAN = 200;
+      const INSTALLMENTS_COUNT = 2;
+      const MORA_MIN_DAYS = 3;
+      const MORA_FEE_USDT = 4;
+
+      function createCleanState() {
+        return {
+          users: [],
+          loans: [],
+          payments: [],
+          cashClosures: [],
+          session: null,
+          activeClientScreen: "screenInicio"
+        };
+      }
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createCleanState();
+          const parsed = JSON.parse(raw);
+          return {
+            users: Array.isArray(parsed.users) ? parsed.users : [],
+            loans: Array.isArray(parsed.loans) ? parsed.loans : [],
+            payments: Array.isArray(parsed.payments) ? parsed.payments : [],
+            cashClosures: Array.isArray(parsed.cashClosures) ? parsed.cashClosures : [],
+            session: parsed.session || null,
+            activeClientScreen: parsed.activeClientScreen || "screenInicio"
+          };
+        } catch (err) {
+          console.error("Error leyendo estado:", err);
+          return createCleanState();
+        }
+      }
+
+      async function syncFromCloud() {
+        if (!sb) return;
+        try {
+          const [uRes, lRes, pRes, cRes] = await Promise.all([
+            sb.from("fav_users").select("*").order("created_at", { ascending: true }),
+            sb.from("fav_loans").select("*").order("created_at", { ascending: true }),
+            sb.from("fav_payments").select("*").order("created_at", { ascending: true }),
+            sb.from("fav_cash_closures").select("*").order("date", { ascending: true })
+          ]);
+          if (uRes.error || lRes.error || pRes.error) {
+            console.warn("Error leyendo nube:", uRes.error || lRes.error || pRes.error);
+            return;
+          }
+          state.users = (uRes.data || []).map((r) => ({
+            id: r.id,
+            name: r.name,
+            doc: r.doc,
+            phone: r.phone,
+            email: r.email,
+            occupation: r.occupation,
+            refContact: r.ref_contact,
+            password: r.password,
+            address: r.address || {},
+            preferredMethod: r.preferred_method || "PAGO_MOVIL",
+            pagoMovil: r.pago_movil || {},
+            binanceUid: r.binance_uid || "",
+            binanceEmail: r.binance_email || "",
+            photos: r.photos || {},
+            kycRef: r.kyc_ref || "",
+            kycStatus: r.kyc_status || "PENDIENTE",
+            rejectionReason: r.rejection_reason || "",
+            level: Number(r.level || 0)
+          }));
+          state.loans = (lRes.data || []).map((r) => ({
+            id: r.id,
+            userId: r.user_id,
+            principal: Number(r.principal || 0),
+            installments: Number(r.installments || 2),
+            disbursementMethod: r.disbursement_method || "PAGO_MOVIL",
+            moraDays: Number(r.mora_days || 0),
+            status: r.status || "ACTIVO",
+            createdAt: r.created_at
+          }));
+          state.payments = (pRes.data || []).map((r) => ({
+            id: r.id,
+            userId: r.user_id,
+            loanId: r.loan_id,
+            installment: r.installment || "CUOTA_1",
+            channel: r.channel || "PAGO_MOVIL",
+            orderId: r.order_id,
+            amount: Number(r.amount || 0),
+            status: r.status || "PENDIENTE",
+            createdAt: r.created_at
+          }));
+          state.cashClosures = (cRes.data || []).map((r) => ({
+            date: r.date,
+            validatedIn: Number(r.validated_in || 0),
+            activeCapital: Number(r.active_capital || 0),
+            operator: r.operator || "Admin"
+          }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          render();
+        } catch (err) {
+          console.warn("Fallo syncFromCloud:", err);
+        }
+      }
+
+      async function pushToCloud() {
+        if (!sb) return;
+        try {
+          if (state.users.length > 0) {
+            const usersPayload = state.users.map((u) => ({
+              id: u.id,
+              name: u.name,
+              doc: u.doc,
+              phone: u.phone,
+              email: u.email,
+              occupation: u.occupation || "",
+              ref_contact: u.refContact || "",
+              password: u.password,
+              address: u.address || {},
+              preferred_method: u.preferredMethod || "PAGO_MOVIL",
+              pago_movil: u.pagoMovil || {},
+              binance_uid: u.binanceUid || "",
+              binance_email: u.binanceEmail || "",
+              photos: u.photos || {},
+              kyc_ref: u.kycRef || "",
+              kyc_status: u.kycStatus || "PENDIENTE",
+              rejection_reason: u.rejectionReason || "",
+              level: Number(u.level || 0)
+            }));
+            await sb.from("fav_users").upsert(usersPayload, { onConflict: "id" });
+          }
+          if (state.loans.length > 0) {
+            const loansPayload = state.loans.map((l) => ({
+              id: l.id,
+              user_id: l.userId,
+              principal: Number(l.principal || 0),
+              installments: Number(l.installments || 2),
+              disbursement_method: l.disbursementMethod || "PAGO_MOVIL",
+              mora_days: Number(l.moraDays || 0),
+              status: l.status || "ACTIVO",
+              created_at: l.createdAt || new Date().toISOString()
+            }));
+            await sb.from("fav_loans").upsert(loansPayload, { onConflict: "id" });
+          }
+          if (state.payments.length > 0) {
+            const payPayload = state.payments.map((p) => ({
+              id: p.id,
+              user_id: p.userId,
+              loan_id: p.loanId,
+              installment: p.installment || "CUOTA_1",
+              channel: p.channel || "PAGO_MOVIL",
+              order_id: p.orderId,
+              amount: Number(p.amount || 0),
+              status: p.status || "PENDIENTE",
+              created_at: p.createdAt || new Date().toISOString()
+            }));
+            await sb.from("fav_payments").upsert(payPayload, { onConflict: "id" });
+          }
+        } catch (err) {
+          console.warn("Fallo pushToCloud:", err);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          pushToCloud();
+          return true;
+        } catch (err) {
+          showNotice("Almacenamiento local lleno. Exporta un respaldo JSON o usa imágenes más livianas.", "err");
+          return false;
+        }
+      }
+
+      function showNotice(msg, type) {
+        const el = document.getElementById("globalNotice");
+        if (!el) return;
+        el.textContent = msg;
+        el.className = "alert " + (type === "err" ? "alert-err" : "alert-ok");
+        el.classList.remove("hidden");
+      }
+
+      function clearNotice() {
+        const el = document.getElementById("globalNotice");
+        if (!el) return;
+        el.classList.add("hidden");
+        el.textContent = "";
+      }
+
+      function setAuthPanel(panelId) {
+        ["panelLogin", "panelRegister", "panelAdminLogin"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle("hidden", id !== panelId);
+        });
+      }
+
+      function round2(val) {
+        return Math.round((Number(val) + Number.EPSILON) * 100) / 100;
+      }
+
+      function fmtUsdt(val) {
+        return round2(val).toFixed(2) + " USDT";
+      }
+
+      function channelLabel(ch) {
+        return ch === "BINANCE" ? "Binance (USDT)" : "Pago Móvil";
+      }
+
+      function installmentLabel(inst) {
+        return inst === "CUOTA_2" ? "Cuota 2/2" : "Cuota 1/2";
+      }
+
+      async function hashSecret(plain) {
+        const text = String(plain || "");
+        try {
+          if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+            const data = new TextEncoder().encode("FAV_SALT_" + text);
+            const buf = await window.crypto.subtle.digest("SHA-256", data);
+            return "sha256:" + Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+          }
+        } catch (e) {}
+        let h = 2166136261;
+        for (let i = 0; i < text.length; i++) {
+          h ^= text.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return "fnv1a:" + (h >>> 0).toString(16);
+      }
+
+      async function verifySecret(plain, stored) {
+        if (!stored) return true;
+        if (!stored.startsWith("sha256:") && !stored.startsWith("fnv1a:")) {
+          return stored === plain;
+        }
+        const computed = await hashSecret(plain);
+        return computed === stored;
+      }
+
+      function compressImageFile(file, maxDim, quality) {
+        return new Promise((resolve, reject) => {
+          if (!file) {
+            resolve("");
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const img = new Image();
+            img.onload = function () {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) {
+                  h = Math.round((h * maxDim) / w);
+                  w = maxDim;
+                } else {
+                  w = Math.round((w * maxDim) / h);
+                  h = maxDim;
+                }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              try {
+                resolve(canvas.toDataURL("image/jpeg", quality));
+              } catch (err) {
+                resolve(String(ev.target.result || ""));
+              }
+            };
+            img.onerror = function () {
+              reject(new Error("No se pudo procesar la imagen."));
+            };
+            img.src = String(ev.target.result || "");
+          };
+          reader.onerror = function () {
+            reject(new Error("No se pudo leer el archivo."));
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function getMaxQuota(user) {
+        if (!user || user.kycStatus !== "APROBADO") return 0;
+        const lvl = Math.max(0, Math.min(5, Number(user.level || 0)));
+        return Math.min(MAX_LOAN, LEVEL_QUOTAS[lvl] || 0);
+      }
+
+      function getUsedQuota(userId) {
+        const activeOrPendingLoans = state.loans.filter(
+          (l) => l.userId === userId && l.status !== "CERRADO"
+        );
+        return round2(activeOrPendingLoans.reduce((acc, l) => acc + Number(l.principal || 0), 0));
+      }
+
+      function getAvailableQuota(user) {
+        return Math.max(0, round2(getMaxQuota(user) - getUsedQuota(user.id)));
+      }
+
+      function computeMoraFee(moraDays) {
+        return Number(moraDays || 0) >= MORA_MIN_DAYS ? MORA_FEE_USDT : 0;
+      }
+
+      function computeInstallmentAmount(principal, moraDays) {
+        const total = round2(Number(principal || 0) * 1.2 + computeMoraFee(moraDays));
+        return round2(total / INSTALLMENTS_COUNT);
+      }
+
+      function computeLoanTotalExigible(loan) {
+        const base = Number(loan.principal || 0) * 1.2;
+        const moraFee = computeMoraFee(loan.moraDays);
+        return round2(base + moraFee);
+      }
+
+      function computeLoanBalance(loan) {
+        const approvedPayments = state.payments
+          .filter((p) => p.loanId === loan.id && p.status === "APROBADO")
+          .reduce((acc, p) => acc + Number(p.amount || 0), 0);
+        return Math.max(0, round2(computeLoanTotalExigible(loan) - approvedPayments));
+      }
+
+      function formatAddress(u) {
+        if (!u || !u.address) return "Sin dirección registrada";
+        const a = u.address;
+        return [
+          a.street,
+          a.house,
+          "Sector " + a.sector,
+          a.parish,
+          a.city,
+          a.state,
+          a.country
+        ]
+          .filter(Boolean)
+          .join(", ");
+      }
+
+      function getSelectedDisbursementMethod() {
+        const checked = document.querySelector('input[name="disbursementMethod"]:checked');
+        return checked ? checked.value : "PAGO_MOVIL";
+      }
+
+      function setDisbursementMethod(method, user) {
+        const m = method === "BINANCE" ? "BINANCE" : "PAGO_MOVIL";
+        const radio = document.querySelector('input[name="disbursementMethod"][value="' + m + '"]');
+        if (radio) radio.checked = true;
+
+        const optPm = document.getElementById("optMethodPagoMovil");
+        const optBn = document.getElementById("optMethodBinance");
+        if (optPm) optPm.classList.toggle("selected", m === "PAGO_MOVIL");
+        if (optBn) optBn.classList.toggle("selected", m === "BINANCE");
+
+        const prev = document.getElementById("disbursementDetailPreview");
+        if (prev && user) {
+          const pm = user.pagoMovil || {};
+          if (m === "PAGO_MOVIL") {
+            const pmSummary = [pm.bank, pm.phone, pm.doc].filter(Boolean).join(" · ");
+            prev.innerHTML = pmSummary
+              ? "Desembolso por <strong>Pago Móvil</strong>: " + escapeHtml(pmSummary) + ' · <button type="button" class="btn-secondary btn-xs" id="quickEditDisbursementBtn">Editar datos</button><div class="subtext" style="margin-top:4px;">Recuerda: así como recibes en USDT, debes pagar tus 2 cuotas en USDT.</div>'
+              : 'Elegiste <strong>Pago Móvil</strong>. Aún no has cargado banco, teléfono o cédula en <button type="button" class="btn-secondary btn-xs" id="quickEditDisbursementBtn">Mi perfil</button>. Recuerda que los pagos son en 2 cuotas en USDT.';
+          } else {
+            const bnSummary = [user.binanceUid ? "UID: " + user.binanceUid : "", user.binanceEmail || ""].filter(Boolean).join(" · ");
+            prev.innerHTML = bnSummary
+              ? "Desembolso por <strong>Binance (USDT)</strong>: " + escapeHtml(bnSummary) + ' · <button type="button" class="btn-secondary btn-xs" id="quickEditDisbursementBtn">Editar datos</button><div class="subtext" style="margin-top:4px;">Recuerda: así como recibes en USDT, debes pagar tus 2 cuotas en USDT.</div>'
+              : 'Elegiste <strong>Binance (USDT)</strong>. Aún no has cargado tu UID o correo en <button type="button" class="btn-secondary btn-xs" id="quickEditDisbursementBtn">Mi perfil</button>. Recuerda que los pagos son en 2 cuotas en USDT.';
+          }
+        }
+      }
+
+      function switchClientScreen(screenId) {
+        state.activeClientScreen = screenId;
+        saveState();
+        document.querySelectorAll(".client-screen").forEach((sec) => {
+          sec.classList.toggle("hidden", sec.id !== screenId);
+        });
+        document.querySelectorAll(".nav-screen-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.screen === screenId);
+        });
+      }
+
+      function createLoanForUser(user, amount) {
+        if (user.kycStatus !== "APROBADO" || Number(user.level) < 1) {
+          showNotice("Tu cuenta debe estar aprobada en Nivel 1 o superior para solicitar créditos.", "err");
+          return false;
+        }
+        const cleanAmount = round2(amount);
+        const avail = getAvailableQuota(user);
+        if (isNaN(cleanAmount) || cleanAmount < MIN_LOAN || cleanAmount > MAX_LOAN) {
+          showNotice("El monto del crédito debe estar entre 20.00 y 200.00 USDT.", "err");
+          return false;
+        }
+        if (cleanAmount > avail) {
+          showNotice("El monto supera tu cupo disponible (" + fmtUsdt(avail) + ").", "err");
+          return false;
+        }
+
+        const method = getSelectedDisbursementMethod();
+        user.preferredMethod = method;
+
+        const newLoan = {
+          id: "TRM-" + Date.now().toString().slice(-6),
+          userId: user.id,
+          principal: cleanAmount,
+          installments: INSTALLMENTS_COUNT,
+          disbursementMethod: method,
+          moraDays: 0,
+          status: "ACTIVO",
+          createdAt: new Date().toISOString()
+        };
+        state.loans.push(newLoan);
+        saveState();
+        showNotice(
+          "Crédito solicitado por " + fmtUsdt(cleanAmount) + " (" + channelLabel(method) + ") en 2 cuotas en USDT.",
+          "ok"
+        );
+        render();
+        return true;
+      }
+
+      function render() {
+        const authView = document.getElementById("authView");
+        const clientView = document.getElementById("clientView");
+        const adminView = document.getElementById("adminView");
+        const sessionStatus = document.getElementById("sessionStatus");
+        const btnLogout = document.getElementById("btnLogout");
+
+        authView.classList.add("hidden");
+        clientView.classList.add("hidden");
+        adminView.classList.add("hidden");
+        btnLogout.classList.add("hidden");
+
+        if (!state.session) {
+          sessionStatus.textContent = "Listo";
+          authView.classList.remove("hidden");
+          return;
+        }
+
+        btnLogout.classList.remove("hidden");
+
+        if (state.session.role === "ADMIN") {
+          sessionStatus.textContent = "Admin · " + (state.session.name || "Operador");
+          adminView.classList.remove("hidden");
+          renderAdmin();
+          return;
+        }
+
+        if (state.session.role === "USER") {
+          const user = state.users.find((u) => u.id === state.session.userId);
+          if (!user) {
+            state.session = null;
+            saveState();
+            render();
+            return;
+          }
+          sessionStatus.textContent = user.name;
+          clientView.classList.remove("hidden");
+          renderClient(user);
+        }
+      }
+
+      function populateProfileForm(user) {
+        const a = user.address || {};
+        const pm = user.pagoMovil || {};
+        document.getElementById("profName").value = user.name || "";
+        document.getElementById("profDoc").value = user.doc || "";
+        document.getElementById("profPhone").value = user.phone || "";
+        document.getElementById("profEmail").value = user.email || "";
+        document.getElementById("profOccupation").value = user.occupation || "";
+        document.getElementById("profRefContact").value = user.refContact || "";
+
+        document.getElementById("profCountry").value = a.country || "";
+        document.getElementById("profState").value = a.state || "";
+        document.getElementById("profCity").value = a.city || "";
+        document.getElementById("profParish").value = a.parish || "";
+        document.getElementById("profSector").value = a.sector || "";
+        document.getElementById("profStreet").value = a.street || "";
+        document.getElementById("profHouse").value = a.house || "";
+        document.getElementById("profHousingType").value = a.housingType || "Propia";
+        document.getElementById("profLandmark").value = a.landmark || "";
+
+        document.getElementById("profPreferredMethod").value = user.preferredMethod || "PAGO_MOVIL";
+        document.getElementById("profPmBank").value = pm.bank || "";
+        document.getElementById("profPmPhone").value = pm.phone || "";
+        document.getElementById("profPmDoc").value = pm.doc || "";
+        document.getElementById("profBinanceUid").value = user.binanceUid || "";
+        document.getElementById("profBinanceEmail").value = user.binanceEmail || "";
+      }
+
+      function renderClient(user) {
+        const maxQ = getMaxQuota(user);
+        const availQ = getAvailableQuota(user);
+
+        document.getElementById("cAvailQuota").textContent = fmtUsdt(availQ);
+        document.getElementById("cLevelBadge").textContent = "Nivel N" + user.level;
+        document.getElementById("cMaxQuotaHint").textContent =
+          "Cupo máx: " + fmtUsdt(maxQ) + " · 2 cuotas · Mora 4 USDT (3+ días)";
+
+        document.getElementById("clientWelcome").textContent = "Mi perfil · " + user.name;
+        document.getElementById("clientSub").textContent =
+          (user.email || user.doc) + " · " + (user.phone || "");
+
+        const kycBadge = document.getElementById("clientKycBadge");
+        kycBadge.textContent = user.kycStatus;
+        kycBadge.className =
+          "badge " +
+          (user.kycStatus === "APROBADO"
+            ? "badge-ok"
+            : user.kycStatus === "RECHAZADO"
+            ? "badge-err"
+            : "badge-warn");
+
+        const rejBox = document.getElementById("clientRejectionBox");
+        if (user.kycStatus === "RECHAZADO") {
+          rejBox.textContent =
+            "Tu registro no fue aprobado. Motivo: " + (user.rejectionReason || "Datos o documentos inconsistentes.");
+          rejBox.classList.remove("hidden");
+        } else {
+          rejBox.classList.add("hidden");
+          rejBox.textContent = "";
+        }
+
+        const pm = user.pagoMovil || {};
+        const pmSub = document.getElementById("summaryPmText");
+        const bnSub = document.getElementById("summaryBinanceText");
+        if (pmSub) {
+          pmSub.textContent = [pm.bank, pm.phone].filter(Boolean).join(" · ") || "Configura banco y teléfono";
+        }
+        if (bnSub) {
+          bnSub.textContent = [user.binanceUid ? "UID " + user.binanceUid : "", user.binanceEmail || ""].filter(Boolean).join(" · ") || "Configura UID o correo";
+        }
+
+        setDisbursementMethod(user.preferredMethod || "PAGO_MOVIL", user);
+
+        const quickGrid = document.getElementById("quickTramosGrid");
+        quickGrid.innerHTML = "";
+        const presets = [
+          { title: "Primer tramo", amount: 20 },
+          { title: "Intermedio", amount: 50 },
+          { title: "Avanzado", amount: 100 },
+          { title: "Máximo", amount: 200 }
+        ];
+
+        presets.forEach((preset) => {
+          const totalPay = round2(preset.amount * 1.2);
+          const eachInstallment = computeInstallmentAmount(preset.amount, 0);
+          const fitsQuota = user.kycStatus === "APROBADO" && preset.amount <= availQ;
+          const card = document.createElement("div");
+          card.className = "tramo-card";
+          card.innerHTML = `
+            <div>
+              <div class="tramo-card-top">
+                <div>
+                  <div class="tramo-name">${escapeHtml(preset.title)}</div>
+                  <div class="tramo-principal">${fmtUsdt(preset.amount)}</div>
+                </div>
+                <div class="tramo-icon" aria-hidden="true">₮</div>
+              </div>
+              <div class="tramo-rows">
+                <div class="tramo-row"><span>2 cuotas</span><span>${fmtUsdt(eachInstallment)} c/u</span></div>
+                <div class="tramo-row"><span>Devuelves (20%)</span><span>${fmtUsdt(totalPay)}</span></div>
+                <div class="tramo-row"><span>Mora (3+ días)</span><span>4.00 USDT</span></div>
+              </div>
+            </div>
+            <button type="button" class="btn-primary btn-sm" data-quick-amount="${preset.amount}" ${fitsQuota ? "" : "disabled"} style="${fitsQuota ? "" : "opacity:0.5;cursor:not-allowed;"}">
+              ${fitsQuota ? "Solicitar" : "Sin cupo"}
+            </button>
+          `;
+          quickGrid.appendChild(card);
+        });
+
+        updateLoanPreview();
+
+        const userLoans = state.loans.filter((l) => l.userId === user.id);
+        const selectEl = document.getElementById("payLoanId");
+        selectEl.innerHTML = "";
+
+        const openLoans = userLoans.filter((l) => l.status !== "CERRADO");
+        if (openLoans.length === 0) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "No tienes créditos activos pendientes de pago";
+          selectEl.appendChild(opt);
+        } else {
+          openLoans.forEach((loan) => {
+            const opt = document.createElement("option");
+            opt.value = loan.id;
+            opt.textContent = loan.id + " — Saldo: " + fmtUsdt(computeLoanBalance(loan));
+            selectEl.appendChild(opt);
+          });
+        }
+
+        const tbody = document.getElementById("clientLoansBody");
+        tbody.innerHTML = "";
+
+        if (userLoans.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8">Aún no has solicitado créditos.</td></tr>';
+        } else {
+          userLoans.forEach((loan) => {
+            const total = computeLoanTotalExigible(loan);
+            const cuotaMonto = computeInstallmentAmount(loan.principal, loan.moraDays);
+            const paid = state.payments
+              .filter((p) => p.loanId === loan.id && p.status === "APROBADO")
+              .reduce((acc, p) => acc + Number(p.amount || 0), 0);
+            const bal = computeLoanBalance(loan);
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td>${escapeHtml(loan.id)}</td>
+              <td>${escapeHtml(channelLabel(loan.disbursementMethod || user.preferredMethod || "PAGO_MOVIL"))}</td>
+              <td>${fmtUsdt(loan.principal)}</td>
+              <td>${fmtUsdt(cuotaMonto)} c/u</td>
+              <td>${fmtUsdt(total)}</td>
+              <td>${fmtUsdt(paid)}</td>
+              <td><strong>${fmtUsdt(bal)}</strong></td>
+              <td><span class="badge ${loan.status === "CERRADO" ? "badge-ok" : "badge-warn"}">${escapeHtml(loan.status)}</span></td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+
+        populateProfileForm(user);
+        switchClientScreen(state.activeClientScreen || "screenInicio");
+      }
+
+      function updateLoanPreview() {
+        const input = document.getElementById("loanAmount");
+        const prev = document.getElementById("loanCalcPreview");
+        if (!input || !prev) return;
+        const val = parseFloat(input.value);
+        if (!val || val <= 0) {
+          prev.innerHTML = "Total estimado a devolver (20%): <strong>0.00 USDT</strong> · <strong>2 cuotas de 0.00 USDT</strong> · Mora: 4 USDT desde 3 días de atraso";
+          return;
+        }
+        const total = round2(val * 1.2);
+        const eachInst = computeInstallmentAmount(val, 0);
+        prev.innerHTML =
+          "Total estimado a devolver (20%): <strong>" +
+          fmtUsdt(total) +
+          "</strong> · <strong>2 cuotas de " +
+          fmtUsdt(eachInst) +
+          "</strong> · Mora: 4 USDT desde 3 días de atraso";
+      }
+
+      function renderAdmin() {
+        document.getElementById("admUsersCount").textContent = String(state.users.length);
+
+        const activeCapital = state.loans
+          .filter((l) => l.status !== "CERRADO")
+          .reduce((acc, l) => acc + Number(l.principal || 0), 0);
+        document.getElementById("admActiveCapital").textContent = fmtUsdt(activeCapital);
+
+        const validatedIn = state.payments
+          .filter((p) => p.status === "APROBADO")
+          .reduce((acc, p) => acc + Number(p.amount || 0), 0);
+        document.getElementById("admValidatedIn").textContent = fmtUsdt(validatedIn);
+
+        const usersBody = document.getElementById("adminUsersBody");
+        usersBody.innerHTML = "";
+        if (state.users.length === 0) {
+          usersBody.innerHTML = '<tr><td colspan="6">No hay usuarios registrados aún.</td></tr>';
+        } else {
+          state.users.forEach((u) => {
+            const maxQ = getMaxQuota(u);
+            const availQ = getAvailableQuota(u);
+            const addr = u.address || {};
+            const pm = u.pagoMovil || {};
+            const badgeClass =
+              u.kycStatus === "APROBADO"
+                ? "badge-ok"
+                : u.kycStatus === "RECHAZADO"
+                ? "badge-err"
+                : "badge-warn";
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td>
+                <strong>${escapeHtml(u.name)}</strong>
+                <span class="subtext">Doc: ${escapeHtml(u.doc)}</span>
+                <span class="subtext">Tel: ${escapeHtml(u.phone || "-")} | ${escapeHtml(u.email || "-")}</span>
+                <span class="subtext">Ocup: ${escapeHtml(u.occupation || "-")}</span>
+                <span class="subtext">Ref: ${escapeHtml(u.refContact || "-")}</span>
+              </td>
+              <td>
+                ${escapeHtml(formatAddress(u))}
+                <span class="subtext">Vivienda: ${escapeHtml(addr.housingType || "-")} | Ref: ${escapeHtml(addr.landmark || "-")}</span>
+              </td>
+              <td>
+                <strong>Pref: ${escapeHtml(channelLabel(u.preferredMethod || "PAGO_MOVIL"))}</strong>
+                <span class="subtext">PM: ${escapeHtml([pm.bank, pm.phone, pm.doc].filter(Boolean).join(" / ") || "-")}</span>
+                <span class="subtext">Binance: ${escapeHtml([u.binanceUid, u.binanceEmail].filter(Boolean).join(" / ") || "-")}</span>
+                <button type="button" class="btn-secondary btn-sm" style="margin-top:6px;" data-view-photos="${escapeAttr(u.id)}">Ver documentos</button>
+              </td>
+              <td>
+                <strong>N${u.level}</strong>
+                <span class="subtext">Máx: ${fmtUsdt(maxQ)}</span>
+                <span class="subtext">Disp: ${fmtUsdt(availQ)}</span>
+              </td>
+              <td>
+                <span class="badge ${badgeClass}">${escapeHtml(u.kycStatus)}</span>
+                ${
+                  u.kycStatus === "RECHAZADO" && u.rejectionReason
+                    ? `<span class="subtext" style="color:#b91c1c;">No aprobado: ${escapeHtml(u.rejectionReason)}</span>`
+                    : ""
+                }
+              </td>
+              <td>
+                ${
+                  u.kycStatus !== "APROBADO"
+                    ? `<button type="button" class="btn-primary btn-sm" data-approve-kyc="${escapeAttr(u.id)}">Aprobar N1</button>
+                       <button type="button" class="btn-danger btn-sm" data-reject-kyc="${escapeAttr(u.id)}">Rechazar</button>`
+                    : `<span style="color:var(--muted);font-size:0.8rem;">Activo</span>`
+                }
+              </td>
+            `;
+            usersBody.appendChild(tr);
+          });
+        }
+
+        const loansBody = document.getElementById("adminLoansBody");
+        loansBody.innerHTML = "";
+        if (state.loans.length === 0) {
+          loansBody.innerHTML = '<tr><td colspan="9">No hay préstamos o tramos registrados.</td></tr>';
+        } else {
+          state.loans.forEach((loan) => {
+            const u = state.users.find((x) => x.id === loan.userId);
+            const total = computeLoanTotalExigible(loan);
+            const cuotaMonto = computeInstallmentAmount(loan.principal, loan.moraDays);
+            const bal = computeLoanBalance(loan);
+            const canCloseZero = bal <= 0.009 && loan.status !== "CERRADO";
+            const mDays = Number(loan.moraDays || 0);
+            const moraApplied = computeMoraFee(mDays) > 0;
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td>${escapeHtml(loan.id)}</td>
+              <td>
+                <strong>${escapeHtml(u ? u.name : loan.userId)}</strong>
+                <span class="subtext">Canal: ${escapeHtml(channelLabel(loan.disbursementMethod || (u && u.preferredMethod) || "PAGO_MOVIL"))}</span>
+              </td>
+              <td>${fmtUsdt(loan.principal)}</td>
+              <td>${fmtUsdt(cuotaMonto)} c/u</td>
+              <td>
+                ${fmtUsdt(total)}
+                ${moraApplied ? `<span class="subtext" style="color:#b91c1c;">Incluye mora: 4.00 USDT</span>` : ""}
+              </td>
+              <td><strong>${fmtUsdt(bal)}</strong></td>
+              <td>
+                ${
+                  loan.status !== "CERRADO"
+                    ? `<div class="mora-controls">
+                         <button type="button" class="btn-secondary btn-xs" data-mora-delta="-1" data-loan-id="${escapeAttr(loan.id)}">-</button>
+                         <strong>${mDays}d</strong>
+                         <button type="button" class="btn-secondary btn-xs" data-mora-delta="1" data-loan-id="${escapeAttr(loan.id)}">+</button>
+                       </div>`
+                    : `<span>${mDays} días</span>`
+                }
+              </td>
+              <td><span class="badge ${loan.status === "CERRADO" ? "badge-ok" : "badge-warn"}">${escapeHtml(loan.status)}</span></td>
+              <td>
+                ${
+                  canCloseZero
+                    ? `<button type="button" class="btn-primary btn-sm" data-close-loan="${escapeAttr(loan.id)}">Cerrar en 0.00</button>`
+                    : loan.status === "CERRADO"
+                    ? `<span style="color:var(--muted);font-size:0.8rem;">Cerrado</span>`
+                    : `<span style="color:var(--muted);font-size:0.8rem;">Saldo pendiente</span>`
+                }
+              </td>
+            `;
+            loansBody.appendChild(tr);
+          });
+        }
+
+        const payBody = document.getElementById("adminPaymentsBody");
+        payBody.innerHTML = "";
+        if (state.payments.length === 0) {
+          payBody.innerHTML = '<tr><td colspan="6">No hay pagos reportados.</td></tr>';
+        } else {
+          state.payments.forEach((p) => {
+            const u = state.users.find((x) => x.id === p.userId);
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td><strong>${escapeHtml(p.orderId)}</strong></td>
+              <td>
+                ${escapeHtml(u ? u.name : p.userId)}
+                <span class="subtext">Canal: ${escapeHtml(channelLabel(p.channel || "PAGO_MOVIL"))}</span>
+              </td>
+              <td>
+                ${escapeHtml(p.loanId)}
+                <span class="subtext">${escapeHtml(installmentLabel(p.installment || "CUOTA_1"))}</span>
+              </td>
+              <td>${fmtUsdt(p.amount)}</td>
+              <td><span class="badge ${p.status === "APROBADO" ? "badge-ok" : p.status === "RECHAZADO" ? "badge-err" : "badge-warn"}">${escapeHtml(p.status)}</span></td>
+              <td>
+                ${
+                  p.status === "PENDIENTE"
+                    ? `<button type="button" class="btn-primary btn-sm" data-approve-pay="${escapeAttr(p.id)}">Validar</button>
+                       <button type="button" class="btn-danger btn-sm" data-reject-pay="${escapeAttr(p.id)}">Rechazar</button>`
+                    : `<span style="color:var(--muted);font-size:0.8rem;">Procesado</span>`
+                }
+              </td>
+            `;
+            payBody.appendChild(tr);
+          });
+        }
+
+        const closuresBody = document.getElementById("adminClosuresBody");
+        closuresBody.innerHTML = "";
+        if (!state.cashClosures || state.cashClosures.length === 0) {
+          closuresBody.innerHTML = '<tr><td colspan="4">Aún no se han registrado cierres de caja.</td></tr>';
+        } else {
+          state.cashClosures.slice().reverse().forEach((c) => {
+            const tr = document.createElement("tr");
+            const dateStr = c.date ? new Date(c.date).toLocaleString("es-VE") : "-";
+            tr.innerHTML = `
+              <td>${escapeHtml(dateStr)}</td>
+              <td><strong>${fmtUsdt(c.validatedIn)}</strong></td>
+              <td>${fmtUsdt(c.activeCapital)}</td>
+              <td>${escapeHtml(c.operator || "Admin")}</td>
+            `;
+            closuresBody.appendChild(tr);
+          });
+        }
+      }
+
+      function openKycModal(user) {
+        const modal = document.getElementById("kycModal");
+        document.getElementById("kycModalTitle").textContent = "Documentos — " + user.name + " (" + user.doc + ")";
+        document.getElementById("kycModalSub").textContent = "Dirección: " + formatAddress(user);
+
+        const photos = [
+          { label: "Frontal", src: user.photos && user.photos.idFront },
+          { label: "Reverso", src: user.photos && user.photos.idBack },
+          { label: "Selfie", src: user.photos && user.photos.selfie }
+        ];
+
+        const grid = document.getElementById("kycPhotoGrid");
+        grid.innerHTML = "";
+        photos.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "photo-card";
+          card.innerHTML = item.src
+            ? `<strong>${escapeHtml(item.label)}</strong><img src="${item.src}" alt="${escapeAttr(item.label)}" />`
+            : `<strong>${escapeHtml(item.label)}</strong><p class="subtext">Sin imagen</p>`;
+          grid.appendChild(card);
+        });
+
+        modal.classList.remove("hidden");
+      }
+
+      function openInfoModal(title, htmlBody) {
+        document.getElementById("infoModalTitle").textContent = title;
+        document.getElementById("infoModalBody").innerHTML = htmlBody;
+        document.getElementById("infoModal").classList.remove("hidden");
+      }
+
+      function openRejectModal(user) {
+        document.getElementById("rejectModalTitle").textContent = "Rechazar registro — " + user.name;
+        document.getElementById("rejectUserId").value = user.id;
+        document.getElementById("rejectReasonInput").value = user.rejectionReason || "";
+        document.getElementById("rejectModal").classList.remove("hidden");
+      }
+
+      document.querySelectorAll(".nav-screen-btn").forEach((btn) => {
+        btn.addEventListener("click", function () {
+          clearNotice();
+          switchClientScreen(btn.dataset.screen);
+        });
+      });
+
+      document.getElementById("btnGoToMyCredits").addEventListener("click", function () {
+        switchClientScreen("screenCreditos");
+      });
+
+      document.getElementById("btnGoToPayFromLoans").addEventListener("click", function () {
+        switchClientScreen("screenPagar");
+      });
+
+      document.getElementById("btnGoHomeFromLoans").addEventListener("click", function () {
+        switchClientScreen("screenInicio");
+      });
+
+      document.getElementById("btnGoLoansFromPay").addEventListener("click", function () {
+        switchClientScreen("screenCreditos");
+      });
+
+      document.getElementById("disbursementMethodSelector").addEventListener("change", function () {
+        if (!state.session || state.session.role !== "USER") return;
+        const user = state.users.find((u) => u.id === state.session.userId);
+        if (!user) return;
+        const method = getSelectedDisbursementMethod();
+        user.preferredMethod = method;
+        saveState();
+        setDisbursementMethod(method, user);
+      });
+
+      document.getElementById("disbursementDetailPreview").addEventListener("click", function (e) {
+        if (e.target && e.target.id === "quickEditDisbursementBtn") {
+          e.preventDefault();
+          switchClientScreen("screenPerfil");
+        }
+      });
+
+      document.getElementById("profileEditForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        clearNotice();
+        if (!state.session || state.session.role !== "USER") return;
+        const user = state.users.find((u) => u.id === state.session.userId);
+        if (!user) return;
+
+        const nextName = document.getElementById("profName").value.trim();
+        const nextDoc = document.getElementById("profDoc").value.trim();
+        const nextPhone = document.getElementById("profPhone").value.trim();
+        const nextEmail = document.getElementById("profEmail").value.trim();
+
+        if (!nextName || !nextDoc || !nextPhone || !nextEmail) {
+          showNotice("Nombre, documento, teléfono y correo son obligatorios.", "err");
+          return;
+        }
+
+        const normDoc = nextDoc.toLowerCase();
+        const normEmail = nextEmail.toLowerCase();
+        const normPhone = nextPhone.replace(/\s+/g, "");
+
+        const clash = state.users.find(
+          (u) =>
+            u.id !== user.id &&
+            (u.doc.toLowerCase() === normDoc ||
+              (u.email && u.email.toLowerCase() === normEmail) ||
+              (u.phone && u.phone.replace(/\s+/g, "") === normPhone))
+        );
+        if (clash) {
+          showNotice("Ese documento, correo o teléfono ya pertenece a otro usuario.", "err");
+          return;
+        }
+
+        user.name = nextName;
+        user.doc = nextDoc;
+        user.phone = nextPhone;
+        user.email = nextEmail;
+        user.occupation = document.getElementById("profOccupation").value.trim();
+        user.refContact = document.getElementById("profRefContact").value.trim();
+
+        user.address = {
+          country: document.getElementById("profCountry").value.trim(),
+          state: document.getElementById("profState").value.trim(),
+          city: document.getElementById("profCity").value.trim(),
+          parish: document.getElementById("profParish").value.trim(),
+          sector: document.getElementById("profSector").value.trim(),
+          street: document.getElementById("profStreet").value.trim(),
+          house: document.getElementById("profHouse").value.trim(),
+          housingType: document.getElementById("profHousingType").value,
+          landmark: document.getElementById("profLandmark").value.trim()
+        };
+
+        user.preferredMethod = document.getElementById("profPreferredMethod").value;
+        user.pagoMovil = {
+          bank: document.getElementById("profPmBank").value.trim(),
+          phone: document.getElementById("profPmPhone").value.trim(),
+          doc: document.getElementById("profPmDoc").value.trim()
+        };
+        user.binanceUid = document.getElementById("profBinanceUid").value.trim();
+        user.binanceEmail = document.getElementById("profBinanceEmail").value.trim();
+
+        saveState();
+        showNotice("Perfil actualizado correctamente. Ya puedes solicitar tu crédito.", "ok");
+        render();
+      });
+
+      document.getElementById("btnCloseKycModal").addEventListener("click", function () {
+        document.getElementById("kycModal").classList.add("hidden");
+      });
+
+      document.getElementById("btnCloseInfoModal").addEventListener("click", function () {
+        document.getElementById("infoModal").classList.add("hidden");
+      });
+
+      document.getElementById("btnCancelRejectModal").addEventListener("click", function () {
+        document.getElementById("rejectModal").classList.add("hidden");
+      });
+
+      document.getElementById("rejectKycForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const uid = document.getElementById("rejectUserId").value;
+        const reason = document.getElementById("rejectReasonInput").value.trim();
+        const u = state.users.find((x) => x.id === uid);
+        if (!u) return;
+        u.kycStatus = "RECHAZADO";
+        u.rejectionReason = reason || "No cumple los requisitos de validación.";
+        u.level = 0;
+        saveState();
+        document.getElementById("rejectModal").classList.add("hidden");
+        showNotice("No fue aprobado el registro de " + u.name + ". Motivo: " + u.rejectionReason, "err");
+        render();
+      });
+
+      document.getElementById("btnOpenLevelsModal").addEventListener("click", function () {
+        openInfoModal(
+          "Niveles y reglas de ciclo (USDT)",
+          `
+            <p><strong>Rango de créditos:</strong> Primer préstamo desde <strong>20 USDT</strong> hasta un máximo de <strong>200 USDT</strong>.</p>
+            <p style="margin-top:6px;"><strong>2 cuotas en USDT:</strong> Así como recibes tu desembolso en <strong>USDT</strong>, debes pagar en <strong>2 cuotas en USDT</strong>.</p>
+            <p style="margin-top:6px;"><strong>Mora por atraso:</strong> Si el día de pago tienes <strong>al menos 3 días de atraso</strong>, se aplica una mora de <strong>4 USDT</strong>.</p>
+            <p style="margin-top:6px;"><strong>Canales de desembolso:</strong> Pago Móvil o Binance (USDT).</p>
+            <p style="margin-top:6px;"><strong>Ciclo:</strong> 14 días, interés del 20% sobre el capital del tramo.</p>
+            <p style="margin-top:6px;"><strong>Cierre en 0.00 USDT:</strong> Pago puntual sube +1 nivel; mora de 3 a 7 días mantiene nivel; mora mayor a 7 días baja -1 nivel.</p>
+          `
+        );
+      });
+
+      document.getElementById("btnClientLogoutRow").addEventListener("click", function () {
+        clearNotice();
+        state.session = null;
+        saveState();
+        setAuthPanel(null);
+        render();
+      });
+
+      document.getElementById("quickTramosGrid").addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-quick-amount]");
+        if (!btn || btn.disabled) return;
+        clearNotice();
+        if (!state.session || state.session.role !== "USER") return;
+        const user = state.users.find((u) => u.id === state.session.userId);
+        if (!user) return;
+        createLoanForUser(user, parseFloat(btn.dataset.quickAmount));
+      });
+
+      document.getElementById("loanAmount").addEventListener("input", updateLoanPreview);
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/'/g, "&#39;");
+      }
+
+      document.getElementById("btnShowLogin").addEventListener("click", function () {
+        clearNotice();
+        setAuthPanel("panelLogin");
+      });
+
+      document.getElementById("btnShowRegister").addEventListener("click", function () {
+        clearNotice();
+        setAuthPanel("panelRegister");
+      });
+
+      document.getElementById("btnShowAdmin").addEventListener("click", function () {
+        clearNotice();
+        setAuthPanel("panelAdminLogin");
+      });
+
+      document.getElementById("btnCancelLogin").addEventListener("click", function () {
+        setAuthPanel(null);
+      });
+
+      document.getElementById("btnCancelRegister").addEventListener("click", function () {
+        setAuthPanel(null);
+      });
+
+      document.getElementById("btnCancelAdmin").addEventListener("click", function () {
+        setAuthPanel(null);
+      });
+
+      document.getElementById("loginForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        clearNotice();
+        await syncFromCloud();
+        const docInput = document.getElementById("loginId").value.trim().toLowerCase();
+        const passInput = document.getElementById("loginPassword").value;
+        const found = state.users.find(
+          (u) =>
+            u.doc.toLowerCase() === docInput ||
+            (u.email && u.email.toLowerCase() === docInput)
+        );
+        if (!found) {
+          showNotice("Usuario o contraseña incorrectos.", "err");
+          return;
+        }
+        const okPass = await verifySecret(passInput, found.password);
+        if (!okPass) {
+          showNotice("Usuario o contraseña incorrectos.", "err");
+          return;
+        }
+        document.getElementById("loginPassword").value = "";
+        state.session = { role: "USER", userId: found.id };
+        state.activeClientScreen = "screenInicio";
+        saveState();
+        setAuthPanel(null);
+        render();
+      });
+
+      document.getElementById("registerForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        clearNotice();
+
+        const name = document.getElementById("regName").value.trim();
+        const doc = document.getElementById("regDoc").value.trim();
+        const phone = document.getElementById("regPhone").value.trim();
+        const email = document.getElementById("regEmail").value.trim();
+        const occupation = document.getElementById("regOccupation").value.trim();
+        const refContact = document.getElementById("regRefContact").value.trim();
+        const password = document.getElementById("regPassword").value;
+
+        const country = document.getElementById("regCountry").value.trim();
+        const stateName = document.getElementById("regState").value.trim();
+        const city = document.getElementById("regCity").value.trim();
+        const parish = document.getElementById("regParish").value.trim();
+        const sector = document.getElementById("regSector").value.trim();
+        const street = document.getElementById("regStreet").value.trim();
+        const house = document.getElementById("regHouse").value.trim();
+        const housingType = document.getElementById("regHousingType").value.trim();
+        const landmark = document.getElementById("regLandmark").value.trim();
+
+        const preferredMethod = document.getElementById("regPreferredMethod").value;
+        const pmBank = document.getElementById("regPmBank").value.trim();
+        const pmPhone = document.getElementById("regPmPhone").value.trim();
+        const pmDoc = document.getElementById("regPmDoc").value.trim();
+        const binanceUid = document.getElementById("regBinanceUid").value.trim();
+        const binanceEmail = document.getElementById("regBinanceEmail").value.trim();
+
+        const idFrontFile = document.getElementById("regIdFront").files[0];
+        const idBackFile = document.getElementById("regIdBack").files[0];
+        const selfieFile = document.getElementById("regSelfie").files[0];
+        const kycRef = document.getElementById("regKycRef").value.trim();
+
+        if (
+          !name || !doc || !phone || !email || !occupation || !refContact || !password ||
+          !country || !stateName || !city || !parish || !sector || !street || !house || !housingType || !landmark ||
+          !idFrontFile || !idBackFile || !selfieFile
+        ) {
+          showNotice("Completa todos los campos obligatorios.", "err");
+          return;
+        }
+
+        const normDoc = doc.toLowerCase();
+        const normEmail = email.toLowerCase();
+        const normPhone = phone.replace(/\s+/g, "");
+
+        const dupUser = state.users.find(
+          (u) =>
+            u.doc.toLowerCase() === normDoc ||
+            (u.email && u.email.toLowerCase() === normEmail) ||
+            (u.phone && u.phone.replace(/\s+/g, "") === normPhone)
+        );
+        if (dupUser) {
+          showNotice("Ya existe un registro con ese documento, correo o teléfono.", "err");
+          return;
+        }
+
+        try {
+          const [idFront, idBack, selfie, hashedPassword] = await Promise.all([
+            compressImageFile(idFrontFile, 960, 0.72),
+            compressImageFile(idBackFile, 960, 0.72),
+            compressImageFile(selfieFile, 960, 0.72),
+            hashSecret(password)
+          ]);
+
+          const newUser = {
+            id: "USR-" + Date.now(),
+            name,
+            doc,
+            phone,
+            email,
+            occupation,
+            refContact,
+            password: hashedPassword,
+            address: {
+              country,
+              state: stateName,
+              city,
+              parish,
+              sector,
+              street,
+              house,
+              housingType,
+              landmark
+            },
+            preferredMethod,
+            pagoMovil: {
+              bank: pmBank,
+              phone: pmPhone,
+              doc: pmDoc
+            },
+            binanceUid,
+            binanceEmail,
+            photos: { idFront, idBack, selfie },
+            kycRef,
+            kycStatus: "PENDIENTE",
+            rejectionReason: "",
+            level: 0
+          };
+
+          state.users.push(newUser);
+          state.session = { role: "USER", userId: newUser.id };
+          state.activeClientScreen = "screenInicio";
+          if (saveState()) {
+            document.getElementById("registerForm").reset();
+            setAuthPanel(null);
+            showNotice("Registro enviado. Queda pendiente de validación.", "ok");
+            render();
+          } else {
+            state.users.pop();
+            state.session = null;
+          }
+        } catch (err) {
+          showNotice("Error al cargar las imágenes: " + err.message, "err");
+        }
+      });
+
+      document.getElementById("adminLoginForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        clearNotice();
+        const userKey = document.getElementById("adminUser").value.trim().toLowerCase();
+        const pin = document.getElementById("adminPin").value.trim();
+
+        const admin = AUTHORIZED_ADMINS[userKey];
+        if (!admin || admin.pin !== pin) {
+          showNotice("Credenciales inválidas.", "err");
+          return;
+        }
+
+        state.session = { role: "ADMIN", name: admin.name };
+        saveState();
+        document.getElementById("adminLoginForm").reset();
+        setAuthPanel(null);
+        showNotice("Sesión de administración iniciada.", "ok");
+        render();
+      });
+
+      document.getElementById("btnLogout").addEventListener("click", function () {
+        clearNotice();
+        state.session = null;
+        saveState();
+        setAuthPanel(null);
+        render();
+      });
+
+      document.getElementById("loanRequestForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        clearNotice();
+        if (!state.session || state.session.role !== "USER") return;
+
+        const user = state.users.find((u) => u.id === state.session.userId);
+        if (!user) return;
+
+        const amount = round2(document.getElementById("loanAmount").value);
+        if (createLoanForUser(user, amount)) {
+          document.getElementById("loanAmount").value = "";
+          updateLoanPreview();
+        }
+      });
+
+      document.getElementById("paymentReportForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        clearNotice();
+        if (!state.session || state.session.role !== "USER") return;
+
+        const loanId = document.getElementById("payLoanId").value;
+        const installment = document.getElementById("payInstallment").value;
+        const channel = document.getElementById("payChannel").value;
+        const orderId = document.getElementById("payOrderId").value.trim().toUpperCase();
+        const amount = round2(document.getElementById("payAmount").value);
+
+        if (!loanId) {
+          showNotice("Selecciona un crédito activo.", "err");
+          return;
+        }
+
+        const loan = state.loans.find((l) => l.id === loanId);
+        if (!loan || loan.status === "CERRADO") {
+          showNotice("El crédito seleccionado ya está cerrado o no existe.", "err");
+          return;
+        }
+
+        if (!orderId || orderId.length < 4) {
+          showNotice("Ingresa un Order ID o referencia válida.", "err");
+          return;
+        }
+
+        const dup = state.payments.some((p) => p.orderId.toUpperCase() === orderId);
+        if (dup) {
+          showNotice("Referencia u Order ID duplicado (" + orderId + "). Rechazado.", "err");
+          return;
+        }
+
+        if (isNaN(amount) || amount <= 0) {
+          showNotice("Ingresa un monto válido en USDT.", "err");
+          return;
+        }
+
+        const currentBal = computeLoanBalance(loan);
+        if (currentBal <= 0.009) {
+          showNotice("Este crédito ya tiene saldo 0.00 USDT pendiente de cierre.", "err");
+          return;
+        }
+        if (amount > round2(currentBal + 0.01)) {
+          showNotice("El monto reportado supera el saldo pendiente (" + fmtUsdt(currentBal) + ").", "err");
+          return;
+        }
+
+        state.payments.push({
+          id: "PAY-" + Date.now().toString().slice(-6),
+          userId: state.session.userId,
+          loanId,
+          installment,
+          channel,
+          orderId,
+          amount,
+          status: "PENDIENTE",
+          createdAt: new Date().toISOString()
+        });
+
+        saveState();
+        document.getElementById("payOrderId").value = "";
+        document.getElementById("payAmount").value = "";
+        showNotice(
+          "Pago reportado en USDT (" + installmentLabel(installment) + ") con referencia " + orderId + " (" + channelLabel(channel) + ").",
+          "ok"
+        );
+        render();
+      });
+
+      document.getElementById("adminView").addEventListener("click", function (e) {
+        const target = e.target;
+        if (!target || !target.dataset) return;
+
+        if (target.dataset.viewPhotos) {
+          const u = state.users.find((x) => x.id === target.dataset.viewPhotos);
+          if (u) openKycModal(u);
+          return;
+        }
+
+        if (target.dataset.approveKyc) {
+          const u = state.users.find((x) => x.id === target.dataset.approveKyc);
+          if (u) {
+            u.kycStatus = "APROBADO";
+            u.rejectionReason = "";
+            if (Number(u.level) < 1) u.level = 1;
+            saveState();
+            showNotice("Registro aprobado para " + u.name + " (Nivel N" + u.level + ").", "ok");
+            render();
+          }
+          return;
+        }
+
+        if (target.dataset.rejectKyc) {
+          const u = state.users.find((x) => x.id === target.dataset.rejectKyc);
+          if (u) openRejectModal(u);
+          return;
+        }
+
+        if (target.dataset.moraDelta && target.dataset.loanId) {
+          const loan = state.loans.find((x) => x.id === target.dataset.loanId);
+          if (loan && loan.status !== "CERRADO") {
+            const delta = parseInt(target.dataset.moraDelta, 10) || 0;
+            loan.moraDays = Math.max(0, Number(loan.moraDays || 0) + delta);
+            saveState();
+            render();
+          }
+          return;
+        }
+
+        if (target.dataset.approvePay) {
+          const p = state.payments.find((x) => x.id === target.dataset.approvePay);
+          if (p) {
+            p.status = "APROBADO";
+            saveState();
+            showNotice("Pago con referencia " + p.orderId + " validado.", "ok");
+            render();
+          }
+          return;
+        }
+
+        if (target.dataset.rejectPay) {
+          const p = state.payments.find((x) => x.id === target.dataset.rejectPay);
+          if (p) {
+            p.status = "RECHAZADO";
+            saveState();
+            showNotice("Pago con referencia " + p.orderId + " rechazado.", "err");
+            render();
+          }
+          return;
+        }
+
+        if (target.dataset.closeLoan) {
+          const loan = state.loans.find((x) => x.id === target.dataset.closeLoan);
+          const u = loan ? state.users.find((x) => x.id === loan.userId) : null;
+          if (!loan || !u) return;
+
+          const bal = computeLoanBalance(loan);
+          if (bal > 0.009) {
+            showNotice("Aún tiene saldo pendiente (" + fmtUsdt(bal) + "). Solo cierra en 0.00 USDT.", "err");
+            return;
+          }
+
+          const moraDays = Number(loan.moraDays || 0);
+          let delta = 1;
+          if (moraDays > 7) {
+            delta = -1;
+          } else if (moraDays >= 3) {
+            delta = 0;
+          } else {
+            delta = 1;
+          }
+
+          loan.status = "CERRADO";
+          u.level = Math.max(0, Math.min(5, Number(u.level || 0) + delta));
+          saveState();
+
+          const deltaLabel = delta > 0 ? "+1 nivel" : delta < 0 ? "-1 nivel" : "0 (mantiene nivel)";
+          showNotice(
+            "Crédito " + loan.id + " cerrado en 0.00 USDT para " + u.name + ". Ajuste: " + deltaLabel + " (Nivel N" + u.level + ").",
+            "ok"
+          );
+          render();
+        }
+      });
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", function () {
+          const tabId = btn.dataset.tab;
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          ["tabUsers", "tabLoans", "tabPayments", "tabClosures"].forEach((id) => {
+            document.getElementById(id).classList.toggle("hidden", id !== tabId);
+          });
+        });
+      });
+
+      document.getElementById("btnExportJson").addEventListener("click", function () {
+        downloadFile("financiera-av-respaldo.json", JSON.stringify(state, null, 2), "application/json");
+      });
+
+      document.getElementById("btnImportJson").addEventListener("click", function () {
+        document.getElementById("importJsonInput").click();
+      });
+
+      document.getElementById("importJsonInput").addEventListener("change", function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            if (!Array.isArray(parsed.users) || !Array.isArray(parsed.loans) || !Array.isArray(parsed.payments)) {
+              showNotice("El archivo JSON no tiene el formato válido de Financiera A&V.", "err");
+              return;
+            }
+            const currentAdmin = state.session;
+            state = {
+              users: parsed.users,
+              loans: parsed.loans,
+              payments: parsed.payments,
+              cashClosures: Array.isArray(parsed.cashClosures) ? parsed.cashClosures : [],
+              session: currentAdmin,
+              activeClientScreen: "screenInicio"
+            };
+            if (saveState()) {
+              showNotice("Respaldo JSON restaurado correctamente (" + state.users.length + " usuarios).", "ok");
+              render();
+            }
+          } catch (err) {
+            showNotice("No se pudo leer el archivo JSON.", "err");
+          } finally {
+            e.target.value = "";
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("btnExportCsv").addEventListener("click", function () {
+        const rows = [["Usuario", "Documento", "Telefono", "Direccion_Completa", "Canal_Preferido", "UID_Binance", "Nivel", "Estado", "Motivo_Rechazo"]];
+        state.users.forEach((u) => {
+          rows.push([
+            u.name,
+            u.doc,
+            u.phone || "",
+            formatAddress(u),
+            u.preferredMethod || "PAGO_MOVIL",
+            u.binanceUid || "",
+            "N" + u.level,
+            u.kycStatus,
+            u.rejectionReason || ""
+          ]);
+        });
+        const csv = rows.map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("
+");
+        downloadFile("financiera-av-usuarios.csv", csv, "text/csv;charset=utf-8;");
+      });
+
+      document.getElementById("btnCashClose").addEventListener("click", function () {
+        const validatedIn = state.payments
+          .filter((p) => p.status === "APROBADO")
+          .reduce((acc, p) => acc + Number(p.amount || 0), 0);
+        const activeCapital = state.loans
+          .filter((l) => l.status !== "CERRADO")
+          .reduce((acc, l) => acc + Number(l.principal || 0), 0);
+
+        const closure = {
+          date: new Date().toISOString(),
+          validatedIn: round2(validatedIn),
+          activeCapital: round2(activeCapital),
+          operator: (state.session && state.session.name) || "Admin"
+        };
+        state.cashClosures.push(closure);
+        if (sb) { sb.from("fav_cash_closures").insert({ date: closure.date, validated_in: closure.validatedIn, active_capital: closure.activeCapital, operator: closure.operator }); }
+        saveState();
+        showNotice(
+          "Cierre de caja registrado — Ingresos validados: " + fmtUsdt(closure.validatedIn) + " | Capital activo: " + fmtUsdt(closure.activeCapital),
+          "ok"
+        );
+        renderAdmin();
+      });
+
+      document.getElementById("btnResetClean").addEventListener("click", function () {
+        document.getElementById("confirmResetModal").classList.remove("hidden");
+      });
+
+      document.getElementById("btnCancelResetModal").addEventListener("click", function () {
+        document.getElementById("confirmResetModal").classList.add("hidden");
+      });
+
+      document.getElementById("btnConfirmResetAction").addEventListener("click", function () {
+        document.getElementById("confirmResetModal").classList.add("hidden");
+        state = createCleanState();
+        saveState();
+        setAuthPanel(null);
+        showNotice("Base reiniciada en limpio.", "ok");
+        render();
+      });
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      render();
+      syncFromCloud();
+    })();
+  </script>
+</body>
+</html>
