@@ -1,0 +1,2690 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Financiera A&V" />
+  <title>Financiera A&amp;V — Microcréditos USDT</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%2338bdf8' font-family='Arial,sans-serif' font-size='25' font-weight='bold'%3EA%26V%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #070d19;
+      --surface: #0f172a;
+      --surface-2: #1e293b;
+      --surface-3: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-hover: #0284c7;
+      --gold: #f59e0b;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(148, 163, 184, 0.18);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #0f2342 0%, var(--bg) 48%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(7, 13, 25, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.25rem;
+    }
+
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+    }
+
+    .brand small {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 0.6rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover:not(:disabled) { background: var(--surface-3); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+
+    .btn-success {
+      background: var(--success);
+      color: #052e16;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-sm { padding: 0.4rem 0.75rem; font-size: 0.82rem; }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 4rem;
+    }
+
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.76rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+    .dot.online { background: var(--success); }
+
+    .hero {
+      background: linear-gradient(145deg, rgba(14, 165, 233, 0.14), rgba(15, 23, 42, 0.92));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 2rem;
+      margin-bottom: 1.75rem;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; padding: 1.4rem; }
+    }
+
+    .hero h1 {
+      font-size: clamp(1.55rem, 3vw, 2.25rem);
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero p {
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+      font-size: 0.98rem;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .calc-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+
+    .calc-box h3 {
+      font-size: 1rem;
+      margin-bottom: 0.85rem;
+      color: #38bdf8;
+    }
+
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+
+    .card h3 { font-size: 1.02rem; margin-bottom: 0.45rem; }
+    .card p { color: var(--muted); font-size: 0.88rem; }
+
+    .tier-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+      background: rgba(14, 165, 233, 0.16);
+      color: #38bdf8;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+    }
+
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .kpi-val {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin: 0.25rem 0;
+    }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .badge-pending { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .badge-approved { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .badge-rejected { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .badge-paid { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .badge-overdue { background: rgba(239, 68, 68, 0.28); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.45); }
+
+    .field { margin-bottom: 0.9rem; }
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.94rem;
+      font-family: inherit;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    @media (max-width: 560px) { .row-2 { grid-template-columns: 1fr; } }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 0.75rem 0.9rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .alert {
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 1rem;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .alert-warn {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+    }
+    .alert-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+    }
+    .alert-info {
+      background: rgba(14, 165, 233, 0.12);
+      border-color: rgba(14, 165, 233, 0.35);
+      color: #bae6fd;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .close-btn {
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.4rem;
+      padding: 0.15rem 0.5rem;
+    }
+
+    .msg-error {
+      color: #fca5a5;
+      font-size: 0.85rem;
+      margin-bottom: 0.7rem;
+      min-height: 1.1rem;
+    }
+
+    .msg-success {
+      color: #6ee7b7;
+      font-size: 0.85rem;
+      margin-bottom: 0.7rem;
+      min-height: 1.1rem;
+    }
+
+    .hidden { display: none !important; }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      padding: 0.35rem 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .summary-line:last-child { border-bottom: none; font-weight: 700; color: #38bdf8; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 0.9rem;
+    }
+    .toolbar input, .toolbar select {
+      padding: 0.5rem 0.75rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-family: inherit;
+    }
+    .toolbar input { flex: 1; min-width: 210px; }
+
+    .kyc-preview-img {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-top: 0.5rem;
+      display: block;
+    }
+
+    .trust-list {
+      list-style: none;
+      display: grid;
+      gap: 0.5rem;
+      margin-top: 0.6rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .trust-list li::before {
+      content: "✓ ";
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .copy-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.6rem;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      word-break: break-all;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 90;
+      display: grid;
+      gap: 0.55rem;
+      max-width: 350px;
+    }
+
+    .toast {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      animation: slideIn 0.2s ease;
+    }
+    .toast.success { border-left-color: var(--success); }
+    .toast.error { border-left-color: var(--danger); }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    footer {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 1.25rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">A&amp;V</div>
+        <div>
+          Financiera A&amp;V
+          <small>Microcréditos digitales en USDT (Binance)</small>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <span class="conn-pill" id="connStatus" title="Estado de base de datos">
+          <span class="dot" id="connDot"></span>
+          <span id="connText">Conectando...</span>
+        </span>
+        <button type="button" id="btnInstallApp" class="btn-ghost btn-sm hidden">Instalar App</button>
+        <button type="button" id="btnLoginNav" class="btn-ghost">Iniciar sesión</button>
+        <button type="button" id="btnRegisterNav" class="btn-primary">Registrarse</button>
+        <button type="button" id="btnAdminNav" class="btn-ghost hidden">Panel Admin</button>
+        <button type="button" id="btnLogoutNav" class="btn-danger hidden">Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VISTA PÚBLICA (LANDING) -->
+    <div id="publicView">
+      <section class="hero">
+        <div>
+          <h1>Microcréditos en USDT de $20 hasta $200</h1>
+          <p>
+            Trabajamos con <strong>5 niveles</strong> escalonados desde <strong>$20 USDT</strong> (nivel inicial) hasta
+            <strong>$200 USDT</strong> (nivel 5). Avanza cumpliendo tus pagos puntualmente en cada nivel y mantén un historial limpio.
+          </p>
+          <div class="hero-cta">
+            <button type="button" id="btnRegisterHero" class="btn-primary">Crear cuenta ahora</button>
+            <button type="button" id="btnLoginHero" class="btn-ghost">Ya tengo cuenta</button>
+          </div>
+        </div>
+
+        <div class="calc-box">
+          <h3>Simulador rápido de microcrédito</h3>
+          <div class="field">
+            <label for="pubAmount">Monto a solicitar: <strong id="pubAmountLabel">$20 USDT</strong></label>
+            <input type="range" id="pubAmount" min="20" max="200" step="10" value="20" />
+          </div>
+          <div class="field">
+            <label for="pubDays">Plazo de pago</label>
+            <select id="pubDays">
+              <option value="7">7 días (8% interés)</option>
+              <option value="15" selected>15 días (15% interés)</option>
+              <option value="30">30 días (25% interés)</option>
+            </select>
+          </div>
+          <div>
+            <div class="summary-line"><span>Recibes en Binance:</span><span id="pubReceive">$20.00 USDT</span></div>
+            <div class="summary-line"><span>Comisión / Interés:</span><span id="pubFee">$3.00 USDT</span></div>
+            <div class="summary-line"><span>Total a devolver:</span><span id="pubTotal">$23.00 USDT</span></div>
+          </div>
+        </div>
+      </section>
+
+      <h2 style="margin-bottom: 0.9rem; font-size: 1.2rem;">Los 5 niveles de crédito ($20 a $200 USDT)</h2>
+      <section class="grid-5">
+        <article class="card">
+          <span class="tier-badge">Nivel 1 · Inicial</span>
+          <h3>Hasta $20 USDT</h3>
+          <p>Inicio desde $20 USDT con verificación KYC aprobada.</p>
+        </article>
+        <article class="card">
+          <span class="tier-badge">Nivel 2 · 1 pago</span>
+          <h3>Hasta $50 USDT</h3>
+          <p>Requiere 1 préstamo pagado puntualmente.</p>
+        </article>
+        <article class="card">
+          <span class="tier-badge">Nivel 3 · 2 pagos</span>
+          <h3>Hasta $90 USDT</h3>
+          <p>Requiere 2 préstamos pagados puntualmente.</p>
+        </article>
+        <article class="card">
+          <span class="tier-badge">Nivel 4 · 3 pagos</span>
+          <h3>Hasta $140 USDT</h3>
+          <p>Requiere 3 préstamos pagados puntualmente.</p>
+        </article>
+        <article class="card">
+          <span class="tier-badge">Nivel 5 · 4 pagos</span>
+          <h3>Hasta $200 USDT</h3>
+          <p>Tope máximo del sistema con 4 préstamos pagados a tiempo.</p>
+        </article>
+      </section>
+
+      <h2 style="margin-bottom: 0.9rem; font-size: 1.2rem;">Transparencia, Reglas y Soporte</h2>
+      <section class="grid-3">
+        <article class="card">
+          <h3>Reglas de Operación</h3>
+          <ul class="trust-list">
+            <li>Solo se permite <strong>1 préstamo activo</strong> por cliente a la vez.</li>
+            <li>Desembolsos únicamente en <strong>USDT (Binance Pay, TRC20 o BEP20)</strong>.</li>
+            <li>El cliente asume las comisiones de red si elige retiro on-chain.</li>
+            <li>Los pagos puntuales desbloquean el siguiente nivel automáticamente.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Política de Mora y Atrasos</h3>
+          <ul class="trust-list">
+            <li>Recargo por mora: <strong>2% diario</strong> sobre el capital tras cada 24h de vencimiento (tope 50%).</li>
+            <li>La mora se congela en cuanto reportas tu comprobante de pago.</li>
+            <li>Un préstamo pagado con atraso <strong>no suma</strong> para subir de nivel.</li>
+            <li>Mora mayor a 7 días suspende temporalmente nuevos cupos.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Tiempos y Atención Oficial</h3>
+          <ul class="trust-list">
+            <li>Revisión de identidad (KYC): <strong>15 a 60 minutos</strong> en horario operativo.</li>
+            <li>Desembolso tras aprobación: <strong>menos de 30 minutos</strong> vía Binance.</li>
+            <li>Canal oficial de soporte: <strong id="landingSupportText">WhatsApp +58 412-0000000</strong>.</li>
+          </ul>
+        </article>
+      </section>
+    </div>
+
+    <!-- VISTA DASHBOARD USUARIO -->
+    <div id="userDashboard" class="hidden">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:1.25rem;">
+        <div>
+          <h1 id="welcomeUser" style="font-size:1.5rem;">Hola, Usuario</h1>
+          <p id="userSubline" style="color:var(--muted); font-size:0.9rem;">Panel de cliente · Financiera A&amp;V</p>
+        </div>
+        <div id="kycBadgeWrap"></div>
+      </div>
+
+      <div id="kycNotice" class="alert alert-warn hidden">
+        <strong id="kycNoticeTitle">Verificación KYC requerida:</strong>
+        <span id="kycNoticeText">Completa tus datos de identidad, foto de documento y método de cobro Binance para habilitar la solicitud de microcréditos (desde $20 USDT).</span>
+      </div>
+
+      <div id="severeMoraNotice" class="alert alert-danger hidden">
+        <strong>Cupo suspendido temporalmente:</strong> Registras un atraso superior a 7 días en tu historial. Comunícate con soporte oficial para evaluar la reactivación de tu cupo.
+      </div>
+
+      <div id="activeLoanNotice" class="alert alert-info hidden">
+        <strong>Tienes un préstamo o solicitud en curso:</strong> Debes liquidar tu compromiso actual antes de solicitar un nuevo microcrédito.
+      </div>
+
+      <div id="overdueNotice" class="alert alert-danger hidden">
+        <strong>¡Atención! Tienes un préstamo vencido en mora:</strong> Se aplica un recargo del 2% diario sobre el capital (tope 50%) hasta que reportes tu pago.
+      </div>
+
+      <div class="grid-4">
+        <div class="card">
+          <div class="kpi-label">Nivel Actual</div>
+          <div class="kpi-val" id="kpiTier">Nivel 1</div>
+          <div class="kpi-label" id="kpiTierSub">Límite: $20 USDT</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Crédito Disponible</div>
+          <div class="kpi-val" id="kpiAvailable">$0.00 USDT</div>
+          <div class="kpi-label" id="kpiReqHint">Mínimo: $20 · Máximo 1 activo</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Deuda Activa (incl. mora)</div>
+          <div class="kpi-val" id="kpiDebt">$0.00 USDT</div>
+          <div class="kpi-label" id="kpiNextDue">Sin cuotas pendientes</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Pagos Puntuales</div>
+          <div class="kpi-val" id="kpiPaidCount">0</div>
+          <div class="kpi-label" id="kpiProgressNote">Cumple pagos a tiempo para subir</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="tabRequest">Solicitar Crédito</button>
+        <button type="button" class="tab-btn" data-tab="tabLoans">Mis Préstamos y Pagos</button>
+        <button type="button" class="tab-btn" data-tab="tabKyc">Verificación KYC y Perfil</button>
+      </div>
+
+      <!-- TAB 1: SOLICITAR CRÉDITO -->
+      <section id="tabRequest" class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.8rem;">
+          <h3>Nueva solicitud de microcrédito USDT</h3>
+          <span id="reqLimitPill" style="font-size:0.82rem; color:#38bdf8; font-weight:600;">Cupo máx: $20 USDT</span>
+        </div>
+        <form id="loanRequestForm">
+          <div class="row-2">
+            <div class="field">
+              <label for="reqAmount">Monto a solicitar ($ USDT · múltiplos de $10)</label>
+              <input type="number" id="reqAmount" min="20" max="200" step="10" value="20" required />
+            </div>
+            <div class="field">
+              <label for="reqTerm">Plazo</label>
+              <select id="reqTerm">
+                <option value="7">7 días (8% interés)</option>
+                <option value="15" selected>15 días (15% interés)</option>
+                <option value="30">30 días (25% interés)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="reqMethod">Método de desembolso</label>
+              <select id="reqMethod">
+                <option value="Binance Pay ID">Binance Pay ID (Sin comisión de red)</option>
+                <option value="USDT TRC20">Wallet USDT (Red TRC20)</option>
+                <option value="USDT BEP20">Wallet USDT (Red BEP20)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="reqWallet">ID de Binance Pay, Correo o Dirección Wallet</label>
+              <input type="text" id="reqWallet" placeholder="Ej. 482910384 o correo@binance.com" required />
+            </div>
+          </div>
+
+          <div id="networkHintBox" class="alert alert-info" style="font-size:0.84rem;">
+            <strong>Binance Pay ID:</strong> Ingresa tu ID numérico (8–20 dígitos) o correo registrado en Binance. Transferencia inmediata y sin comisión de red.
+          </div>
+
+          <div class="alert" style="margin-top:0.5rem;">
+            <div class="summary-line"><span>Monto solicitado:</span><span id="simReqAmt">$20.00 USDT</span></div>
+            <div class="summary-line"><span>Interés estimado:</span><span id="simReqFee">$3.00 USDT</span></div>
+            <div class="summary-line"><span>Total a pagar al vencimiento:</span><span id="simReqTotal">$23.00 USDT</span></div>
+          </div>
+
+          <div id="loanFormError" class="msg-error"></div>
+          <button type="submit" id="btnSubmitLoan" class="btn-primary">Enviar solicitud de crédito</button>
+        </form>
+      </section>
+
+      <!-- TAB 2: MIS PRÉSTAMOS -->
+      <section id="tabLoans" class="card hidden">
+        <h3 style="margin-bottom:0.8rem;">Historial y préstamos activos</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Solicitud</th>
+                <th>Vencimiento</th>
+                <th>Capital</th>
+                <th>Total / Mora</th>
+                <th>Destino</th>
+                <th>Estado</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="userLoansBody">
+              <tr><td colspan="7" style="color:var(--muted);">Aún no tienes solicitudes registradas.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: KYC Y PERFIL -->
+      <section id="tabKyc" class="card hidden">
+        <h3 style="margin-bottom:0.8rem;">Verificación de identidad (KYC)</h3>
+        <form id="kycForm">
+          <div class="row-2">
+            <div class="field">
+              <label for="kycDocType">Tipo de documento</label>
+              <select id="kycDocType">
+                <option value="Cédula de Identidad">Cédula de Identidad</option>
+                <option value="Pasaporte">Pasaporte</option>
+                <option value="DNI / Cédula Extranjería">DNI / Cédula Extranjería</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="kycDocNum">Número de documento</label>
+              <input type="text" id="kycDocNum" placeholder="Ej. V-24123456" required />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="kycPhone">Teléfono WhatsApp</label>
+              <input type="tel" id="kycPhone" placeholder="Ej. +58 412 0000000" required />
+            </div>
+            <div class="field">
+              <label for="kycBinance">Binance Pay ID o Correo Binance</label>
+              <input type="text" id="kycBinance" placeholder="Ej. 123456789" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="kycAddress">Dirección de residencia</label>
+            <input type="text" id="kycAddress" placeholder="Ciudad, sector, referencia" required />
+          </div>
+
+          <div class="field">
+            <label for="kycDocPhoto">Foto de documento / Selfie (obligatorio para revisión)</label>
+            <input type="file" id="kycDocPhoto" accept="image/*" />
+            <div id="kycUserPhotoWrap"></div>
+          </div>
+
+          <div id="kycFormMsg" class="msg-error"></div>
+          <button type="submit" id="btnSubmitKyc" class="btn-primary">Guardar y enviar KYC</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- VISTA PANEL ADMINISTRADOR -->
+    <div id="adminDashboard" class="hidden">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:1.25rem;">
+        <div>
+          <h1 style="font-size:1.5rem;">Panel de Administración — Financiera A&amp;V</h1>
+          <p style="color:var(--muted); font-size:0.9rem;">Control de cartera USDT, mora, KYC seguro y cuentas recaudadoras</p>
+        </div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button type="button" id="btnOpenSettings" class="btn-ghost">Cuentas Oficiales</button>
+          <button type="button" id="btnBackToClient" class="btn-ghost">Volver a vista cliente</button>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="card">
+          <div class="kpi-label">Capital Colocado Activo</div>
+          <div class="kpi-val" id="admPlaced">$0.00 USDT</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Por Cobrar (con interés/mora)</div>
+          <div class="kpi-val" id="admReceivable">$0.00 USDT</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Solicitudes / Pagos por Revisar</div>
+          <div class="kpi-val" id="admPendingLoans">0</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">En Mora / KYC Pendientes</div>
+          <div class="kpi-val" id="admPendingKyc">0 / 0</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:1.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.8rem;">
+          <h3>Solicitudes de préstamos y pagos</h3>
+          <span id="admLoanCount" style="font-size:0.82rem; color:var(--muted);">0 registros</span>
+        </div>
+        <div class="toolbar">
+          <input type="search" id="admLoanSearch" placeholder="Buscar por cliente, correo, wallet o TXID..." />
+          <select id="admLoanFilter">
+            <option value="all">Todos los estados</option>
+            <option value="pending">Pendientes de desembolso</option>
+            <option value="active">Desembolsados vigentes</option>
+            <option value="overdue">Vencidos en mora</option>
+            <option value="repaying">Pago en verificación</option>
+            <option value="paid">Pagados</option>
+            <option value="rejected">Rechazados</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Capital</th>
+                <th>Total / Mora</th>
+                <th>Vencimiento</th>
+                <th>Destino Binance</th>
+                <th>Ref. Pago</th>
+                <th>Estado</th>
+                <th>Acciones Admin</th>
+              </tr>
+            </thead>
+            <tbody id="adminLoansBody">
+              <tr><td colspan="8" style="color:var(--muted);">Sin préstamos registrados.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.8rem;">
+          <h3>Clientes, Nivel / Cupo y Verificación KYC</h3>
+          <span id="admUserCount" style="font-size:0.82rem; color:var(--muted);">0 clientes</span>
+        </div>
+        <div class="toolbar">
+          <input type="search" id="admUserSearch" placeholder="Buscar cliente por nombre, correo, documento o teléfono..." />
+          <select id="admUserFilter">
+            <option value="all">Todos los KYC</option>
+            <option value="review">KYC en revisión</option>
+            <option value="approved">KYC aprobados</option>
+            <option value="unverified">Sin verificar</option>
+            <option value="rejected">Rechazados</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre y Documento</th>
+                <th>Correo / WhatsApp</th>
+                <th>Pagos Puntuales</th>
+                <th>Nivel / Cupo</th>
+                <th>Estado KYC</th>
+                <th>Acciones Admin</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersBody">
+              <tr><td colspan="6" style="color:var(--muted);">Sin clientes registrados.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span>© 2026 Financiera A&amp;V · Microcréditos Digitales USDT</span>
+    <span>Desembolsos y recaudos exclusivamente vía Binance Pay / TRC20 / BEP20</span>
+  </footer>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- MODAL CUENTAS OFICIALES DE RECAUDO (ADMIN) -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle">Cuentas Oficiales de Recaudo</h2>
+        <button type="button" class="close-btn" data-close="settingsModal" aria-label="Cerrar">&times;</button>
+      </div>
+      <form id="settingsForm">
+        <div class="field">
+          <label for="setPayId">Binance Pay ID Oficial</label>
+          <input type="text" id="setPayId" placeholder="Ej. 482910384" required />
+        </div>
+        <div class="field">
+          <label for="setTrc20">Wallet Oficial USDT (TRC20)</label>
+          <input type="text" id="setTrc20" placeholder="Ej. T..." />
+        </div>
+        <div class="field">
+          <label for="setBep20">Wallet Oficial USDT (BEP20)</label>
+          <input type="text" id="setBep20" placeholder="Ej. 0x..." />
+        </div>
+        <div class="field">
+          <label for="setWhatsapp">WhatsApp Soporte Oficial</label>
+          <input type="text" id="setWhatsapp" placeholder="Ej. +58 412-0000000" required />
+        </div>
+        <div id="settingsError" class="msg-error"></div>
+        <button type="submit" class="btn-primary" style="width:100%;">Guardar configuración oficial</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL VER KYC (ADMIN) -->
+  <div id="viewKycModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="viewKycTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="viewKycTitle">Expediente KYC del Cliente</h2>
+        <button type="button" class="close-btn" data-close="viewKycModal" aria-label="Cerrar">&times;</button>
+      </div>
+      <div id="viewKycDetails" style="font-size:0.9rem; display:grid; gap:0.45rem;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL ASIGNAR CUPO PUNTUAL (ADMIN) -->
+  <div id="customLimitModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="customLimitTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="customLimitTitle">Ajuste de cupo a cliente</h2>
+        <button type="button" class="close-btn" data-close="customLimitModal" aria-label="Cerrar">&times;</button>
+      </div>
+      <p id="limitTargetUser" style="font-size:0.9rem; color:#38bdf8; margin-bottom:0.85rem;"></p>
+      <form id="customLimitForm">
+        <input type="hidden" id="limitUserId" />
+        <div class="field">
+          <label for="limitType">Modo de cupo</label>
+          <select id="limitType">
+            <option value="auto">Automático por los 5 niveles ($20 a $200 USDT)</option>
+            <option value="custom">Monto especial asignado a este cliente ($ USDT)</option>
+          </select>
+        </div>
+        <div class="field hidden" id="customAmountGroup">
+          <label for="customAmountInput">Monto máximo especial para este cliente ($ USDT)</label>
+          <input type="number" id="customAmountInput" min="20" step="10" value="200" />
+        </div>
+        <div id="limitError" class="msg-error"></div>
+        <button type="submit" class="btn-primary" style="width:100%;">Guardar cupo del cliente</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL AUTENTICACIÓN -->
+  <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="authTitle">Iniciar sesión</h2>
+        <button type="button" class="close-btn" data-close="authModal" aria-label="Cerrar">&times;</button>
+      </div>
+      <form id="authForm" novalidate>
+        <div class="field hidden" id="regNameGroup">
+          <label for="authName">Nombre y apellido</label>
+          <input type="text" id="authName" placeholder="Ej. Carlos Valles" />
+        </div>
+        <div class="field">
+          <label for="authEmail">Correo electrónico</label>
+          <input type="email" id="authEmail" placeholder="correo@ejemplo.com" required />
+        </div>
+        <div class="field">
+          <label for="authPass">Contraseña</label>
+          <input type="password" id="authPass" placeholder="Mínimo 8 caracteres" required />
+        </div>
+        <div id="authError" class="msg-error"></div>
+        <button type="submit" id="authSubmitBtn" class="btn-primary" style="width:100%;">Entrar</button>
+      </form>
+      <p style="margin-top:0.9rem; text-align:center; font-size:0.86rem; color:var(--muted);">
+        <span id="authSwitchLabel">¿Aún no tienes cuenta?</span>
+        <button type="button" id="btnToggleAuthMode" style="background:none; color:#38bdf8; padding:0; text-decoration:underline;">Regístrate aquí</button>
+      </p>
+    </div>
+  </div>
+
+  <!-- MODAL REPORTAR PAGO -->
+  <div id="repayModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="repayModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="repayModalTitle">Reportar pago de cuota</h2>
+        <button type="button" class="close-btn" data-close="repayModal" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="alert alert-info" style="font-size:0.84rem; margin-bottom:0.85rem;">
+        <div><strong>Monto exacto a transferir:</strong> <span id="repayTotalDue">$0.00 USDT</span></div>
+        <div style="margin-top:0.45rem;"><strong>Destino oficial según método:</strong></div>
+        <div style="margin-top:0.3rem; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+          <code class="copy-chip" id="officialDestinationDisplay">Configurar en Panel Admin</code>
+          <button type="button" id="btnCopyDest" class="btn-ghost btn-sm">Copiar</button>
+        </div>
+      </div>
+      <form id="repayForm">
+        <input type="hidden" id="repayLoanId" />
+        <div class="field">
+          <label for="repayNetwork">Método utilizado para pagar</label>
+          <select id="repayNetwork">
+            <option value="Binance Pay">Binance Pay (ID de Orden numérico)</option>
+            <option value="USDT TRC20">Red TRC20 (Hash TXID 64 caracteres hex)</option>
+            <option value="USDT BEP20">Red BEP20 (Hash 0x + 64 caracteres hex)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="repayTxid">ID de Orden Binance / Hash TXID</label>
+          <input type="text" id="repayTxid" placeholder="Ej. 293847561928" required />
+        </div>
+        <div id="repayError" class="msg-error"></div>
+        <button type="submit" id="btnSubmitRepay" class="btn-success" style="width:100%;">Confirmar envío de pago</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const DEFAULT_SUPABASE_URL = "https://lkcdalfpkzdmdogbokye.supabase.co";
+      const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_rhi4w4TECNF8tit7XLzEEA_I_2YTsob";
+
+      const ADMIN_EMAILS = [
+        "admin@financiera-av.com",
+        "carlos@financiera-av.com",
+        "winifer@financiera-av.com",
+        "calvo@financiera-av.com"
+      ];
+
+      const MIN_LOAN_USDT = 20;
+      const LATE_FEE_DAILY_RATE = 0.02;
+      const MAX_LATE_FEE_CAP_RATE = 0.50;
+      const SEVERE_OVERDUE_SUSPENSION_DAYS = 7;
+      const KYC_BUCKET = "kyc-documents";
+
+      const FIVE_TIERS = [
+        { name: "Nivel 1", max: 20, minPaid: 0, nextReq: "1 pago puntual para Nivel 2 ($50)" },
+        { name: "Nivel 2", max: 50, minPaid: 1, nextReq: "2 pagos puntuales para Nivel 3 ($90)" },
+        { name: "Nivel 3", max: 90, minPaid: 2, nextReq: "3 pagos puntuales para Nivel 4 ($140)" },
+        { name: "Nivel 4", max: 140, minPaid: 3, nextReq: "4 pagos puntuales para Nivel 5 ($200)" },
+        { name: "Nivel 5", max: 200, minPaid: 4, nextReq: "Nivel máximo ($200 USDT)" }
+      ];
+
+      const RATES = { 7: 0.08, 15: 0.15, 30: 0.25 };
+
+      const LS_USERS = "fav_users_v9";
+      const LS_LOANS = "fav_loans_v9";
+      const LS_SESSION = "fav_session_v9";
+      const LS_SETTINGS = "fav_official_settings_v9";
+
+      const DEFAULT_SETTINGS = {
+        binancePayId: "Solicitar en soporte oficial",
+        trc20Wallet: "Solicitar dirección TRC20 en soporte",
+        bep20Wallet: "Solicitar dirección BEP20 en soporte",
+        supportWhatsapp: "+58 412-0000000"
+      };
+
+      let supabaseClient = null;
+      let realtimeChannel = null;
+      let authSubscription = null;
+      let authMode = "login";
+      let deferredPrompt = null;
+      let walletManuallyEdited = false;
+      let verifiedSupabaseUser = null;
+
+      function esc(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function isSafeImgSrc(src) {
+        if (!src || typeof src !== "string") return false;
+        return /^data:image\/(jpeg|png|webp);base64,/i.test(src) || /^https:\/\//i.test(src);
+      }
+
+      function formatDateES(isoStr) {
+        if (!isoStr) return "—";
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return "—";
+        return new Intl.DateTimeFormat("es-VE", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric"
+        }).format(d);
+      }
+
+      function showToast(message, type) {
+        const container = document.getElementById("toastContainer");
+        const el = document.createElement("div");
+        el.className = "toast " + (type || "info");
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(function () {
+          el.remove();
+        }, 4200);
+      }
+
+      async function hashPassword(plain) {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode("fav_salt_2026_" + plain));
+          return Array.from(new Uint8Array(buf)).map(function (b) {
+            return b.toString(16).padStart(2, "0");
+          }).join("");
+        }
+        throw new Error("WebCrypto no disponible en este navegador.");
+      }
+
+      function readJSON(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val ? JSON.parse(val) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function writeJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {}
+      }
+
+      function getOfficialSettings() {
+        return Object.assign({}, DEFAULT_SETTINGS, readJSON(LS_SETTINGS, {}));
+      }
+
+      function applySettingsToUI() {
+        const cfg = getOfficialSettings();
+        const landingText = document.getElementById("landingSupportText");
+        if (landingText) {
+          landingText.textContent = "WhatsApp " + cfg.supportWhatsapp;
+        }
+        updateRepayDestinationDisplay();
+      }
+
+      function updateRepayDestinationDisplay() {
+        const netEl = document.getElementById("repayNetwork");
+        const destEl = document.getElementById("officialDestinationDisplay");
+        if (!netEl || !destEl) return;
+        const cfg = getOfficialSettings();
+        const net = netEl.value;
+        if (net === "Binance Pay") {
+          destEl.textContent = cfg.binancePayId;
+        } else if (net === "USDT TRC20") {
+          destEl.textContent = cfg.trc20Wallet;
+        } else {
+          destEl.textContent = cfg.bep20Wallet;
+        }
+      }
+
+      async function logAuditEvent(loanId, actorId, action, details) {
+        if (!supabaseClient) return;
+        try {
+          await supabaseClient.from("loan_events").insert({
+            loan_id: loanId,
+            actor_id: actorId,
+            action: action,
+            details: details || {}
+          });
+        } catch (e) {}
+      }
+
+      async function syncFromSupabase() {
+        if (!supabaseClient) return;
+        try {
+          const authRes = await supabaseClient.auth.getUser();
+          verifiedSupabaseUser = authRes && authRes.data ? authRes.data.user : null;
+
+          const setRes = await supabaseClient.from("app_settings").select("*").eq("id", 1).maybeSingle();
+          if (!setRes.error && setRes.data) {
+            writeJSON(LS_SETTINGS, {
+              binancePayId: setRes.data.binance_pay_id || DEFAULT_SETTINGS.binancePayId,
+              trc20Wallet: setRes.data.trc20_wallet || DEFAULT_SETTINGS.trc20Wallet,
+              bep20Wallet: setRes.data.bep20_wallet || DEFAULT_SETTINGS.bep20Wallet,
+              supportWhatsapp: setRes.data.support_whatsapp || DEFAULT_SETTINGS.supportWhatsapp
+            });
+            applySettingsToUI();
+          }
+
+          if (!verifiedSupabaseUser) return;
+
+          const profRes = await supabaseClient.from("profiles").select("*");
+          if (!profRes.error && Array.isArray(profRes.data)) {
+            const localUsers = readJSON(LS_USERS, []);
+            const mergedUsers = profRes.data.map(function (p) {
+              const existing = localUsers.find(function (u) { return u.id === p.id; }) || {};
+              return {
+                id: p.id,
+                name: p.full_name || existing.name || "Cliente",
+                email: p.email || existing.email || "",
+                role: p.role || "client",
+                kycStatus: p.kyc_status || "unverified",
+                docType: p.doc_type || "",
+                docNum: p.doc_num || "",
+                phone: p.phone || "",
+                binance: p.binance_id || "",
+                address: p.address || "",
+                kycPhotoPath: p.kyc_photo_path || "",
+                kycPhotoData: p.kyc_photo_path ? "" : (existing.kycPhotoData || ""),
+                customLimitType: p.custom_limit_type || "auto",
+                customLimitAmount: p.custom_limit_amount != null ? Number(p.custom_limit_amount) : null
+              };
+            });
+            writeJSON(LS_USERS, mergedUsers);
+          }
+
+          const loanRes = await supabaseClient.from("loans").select("*").order("created_at", { ascending: true });
+          if (!loanRes.error && Array.isArray(loanRes.data)) {
+            const mappedLoans = loanRes.data.map(function (l) {
+              return {
+                id: l.id,
+                userId: l.user_id,
+                userName: l.user_name || "Cliente",
+                userEmail: l.user_email || "",
+                amount: Number(l.amount),
+                term: Number(l.term_days),
+                total: Number(l.total_due),
+                lateFee: Number(l.late_fee || 0),
+                finalTotalPaid: l.final_total_paid != null ? Number(l.final_total_paid) : null,
+                method: l.method,
+                wallet: l.wallet,
+                status: l.status,
+                txid: l.txid || "",
+                repayNetwork: l.repay_network || "",
+                disbursedAt: l.disbursed_at || null,
+                dueDate: l.due_date || null,
+                reportedAt: l.reported_at || null,
+                paidAt: l.paid_at || null,
+                paidOnTime: l.paid_on_time !== false,
+                createdAt: l.created_at
+              };
+            });
+            writeJSON(LS_LOANS, mappedLoans);
+          }
+        } catch (err) {}
+      }
+
+      function subscribeRealtime() {
+        if (!supabaseClient) return;
+        if (realtimeChannel) {
+          supabaseClient.removeChannel(realtimeChannel);
+        }
+        realtimeChannel = supabaseClient
+          .channel("fav-live-changes")
+          .on("postgres_changes", { event: "*", schema: "public", table: "loans" }, async function () {
+            await syncFromSupabase();
+            renderApp();
+          })
+          .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, async function () {
+            await syncFromSupabase();
+            renderApp();
+          })
+          .on("postgres_changes", { event: "*", schema: "public", table: "app_settings" }, async function () {
+            await syncFromSupabase();
+            renderApp();
+          })
+          .subscribe();
+      }
+
+      function subscribeAuthState() {
+        if (!supabaseClient || !supabaseClient.auth || typeof supabaseClient.auth.onAuthStateChange !== "function") return;
+        if (authSubscription && typeof authSubscription.unsubscribe === "function") {
+          authSubscription.unsubscribe();
+        }
+        const sub = supabaseClient.auth.onAuthStateChange(async function (_event, session) {
+          verifiedSupabaseUser = session && session.user ? session.user : null;
+          if (verifiedSupabaseUser) {
+            await syncFromSupabase();
+          }
+          renderApp();
+        });
+        authSubscription = sub && sub.data ? sub.data.subscription : null;
+      }
+
+      async function sbUpsertProfile(user) {
+        if (!supabaseClient || !user) return true;
+        const { error } = await supabaseClient.from("profiles").upsert({
+          id: user.id,
+          full_name: user.name,
+          email: user.email,
+          kyc_status: user.kycStatus || "unverified",
+          doc_type: user.docType || null,
+          doc_num: user.docNum || null,
+          phone: user.phone || null,
+          binance_id: user.binance || null,
+          address: user.address || null,
+          kyc_photo_path: user.kycPhotoPath || null,
+          custom_limit_type: user.customLimitType || "auto",
+          custom_limit_amount: user.customLimitAmount || null
+        });
+        if (error) {
+          showToast("Error sincronizando perfil: " + error.message, "error");
+          return false;
+        }
+        return true;
+      }
+
+      async function sbUpsertLoan(loan) {
+        if (!supabaseClient || !loan) return true;
+        const { error } = await supabaseClient.from("loans").upsert({
+          id: loan.id,
+          user_id: loan.userId,
+          user_name: loan.userName,
+          user_email: loan.userEmail,
+          amount: loan.amount,
+          term_days: loan.term,
+          total_due: loan.total,
+          late_fee: Number(loan.lateFee || 0),
+          final_total_paid: loan.finalTotalPaid != null ? Number(loan.finalTotalPaid) : null,
+          method: loan.method,
+          wallet: loan.wallet,
+          status: loan.status,
+          txid: loan.txid || null,
+          repay_network: loan.repayNetwork || null,
+          disbursed_at: loan.disbursedAt || null,
+          due_date: loan.dueDate || null,
+          reported_at: loan.reportedAt || null,
+          paid_at: loan.paidAt || null,
+          paid_on_time: loan.paidOnTime !== false,
+          created_at: loan.createdAt
+        });
+        if (error) {
+          showToast("Error sincronizando préstamo: " + error.message, "error");
+          return false;
+        }
+        return true;
+      }
+
+      async function initSupabase() {
+        const rawUrl = (DEFAULT_SUPABASE_URL || "").trim();
+        const key = (DEFAULT_SUPABASE_ANON_KEY || "").trim();
+        const dot = document.getElementById("connDot");
+        const txt = document.getElementById("connText");
+
+        if (rawUrl && key && window.supabase && typeof window.supabase.createClient === "function") {
+          try {
+            supabaseClient = window.supabase.createClient(rawUrl, key);
+            dot.classList.add("online");
+            txt.textContent = "Supabase Conectado";
+            subscribeAuthState();
+            await syncFromSupabase();
+            subscribeRealtime();
+            return;
+          } catch (e) {}
+        }
+        supabaseClient = null;
+        verifiedSupabaseUser = null;
+        dot.classList.remove("online");
+        txt.textContent = "Sin conexión";
+      }
+
+      // Mora por cada 24h vencidas completas, congelada al reportar pago y con tope del 50%
+      function evaluateLoanFinancials(loan) {
+        const baseTotal = Number(loan.total || 0);
+        const principal = Number(loan.amount || 0);
+
+        if (loan.status === "paid") {
+          const paidFee = Number(loan.lateFee || 0);
+          const paidTotal = loan.finalTotalPaid != null
+            ? Number(loan.finalTotalPaid)
+            : Number((baseTotal + paidFee).toFixed(2));
+          return {
+            isOverdue: loan.paidOnTime === false,
+            daysOverdue: 0,
+            lateFee: paidFee,
+            totalWithLateFee: paidTotal
+          };
+        }
+
+        let isOverdue = false;
+        let daysOverdue = 0;
+        let lateFee = 0;
+
+        if ((loan.status === "active" || loan.status === "repaying") && loan.dueDate) {
+          const dueMs = new Date(loan.dueDate).getTime();
+          const refMs = (loan.status === "repaying" && loan.reportedAt)
+            ? new Date(loan.reportedAt).getTime()
+            : Date.now();
+
+          if (refMs > dueMs) {
+            isOverdue = true;
+            daysOverdue = Math.floor((refMs - dueMs) / (1000 * 60 * 60 * 24));
+            const rawFee = principal * LATE_FEE_DAILY_RATE * daysOverdue;
+            const maxCap = principal * MAX_LATE_FEE_CAP_RATE;
+            lateFee = Number(Math.min(rawFee, maxCap).toFixed(2));
+          }
+        }
+
+        return {
+          isOverdue: isOverdue,
+          daysOverdue: daysOverdue,
+          lateFee: lateFee,
+          totalWithLateFee: Number((baseTotal + lateFee).toFixed(2))
+        };
+      }
+
+      function getUserOnTimePaidLoansCount(userId) {
+        const loans = readJSON(LS_LOANS, []);
+        return loans.filter(function (l) {
+          return l.userId === userId && l.status === "paid" && l.paidOnTime !== false;
+        }).length;
+      }
+
+      function hasSevereHistoricalOverdue(user) {
+        if (user.customLimitType === "custom") return false;
+        const loans = readJSON(LS_LOANS, []).filter(function (l) { return l.userId === user.id; });
+        return loans.some(function (l) {
+          if (!l.dueDate) return false;
+          const dueMs = new Date(l.dueDate).getTime();
+          const endMs = l.paidAt ? new Date(l.paidAt).getTime() : Date.now();
+          const diffDays = Math.floor((endMs - dueMs) / (1000 * 60 * 60 * 24));
+          return diffDays > SEVERE_OVERDUE_SUSPENSION_DAYS;
+        });
+      }
+
+      function getUserCreditRule(user) {
+        if (user.customLimitType === "custom" && Number(user.customLimitAmount) >= MIN_LOAN_USDT) {
+          const amt = Number(user.customLimitAmount);
+          return {
+            label: "Cupo Especial · $" + amt + " USDT",
+            max: amt,
+            note: "Ajuste puntual asignado por administración"
+          };
+        }
+
+        const paidCount = getUserOnTimePaidLoansCount(user.id);
+        let tier = FIVE_TIERS[0];
+        for (let i = 0; i < FIVE_TIERS.length; i++) {
+          if (paidCount >= FIVE_TIERS[i].minPaid) {
+            tier = FIVE_TIERS[i];
+          }
+        }
+        return {
+          label: tier.name + " (Hasta $" + tier.max + ")",
+          max: tier.max,
+          note: tier.nextReq
+        };
+      }
+
+      function isAdminUser(user) {
+        if (!user) return false;
+        if (supabaseClient) {
+          return Boolean(verifiedSupabaseUser && user.id === verifiedSupabaseUser.id && user.role === "admin");
+        }
+        return user.role === "admin" || ADMIN_EMAILS.includes((user.email || "").toLowerCase());
+      }
+
+      function formatUSDT(n) {
+        return "$" + Number(n || 0).toFixed(2) + " USDT";
+      }
+
+      function badgeHTML(status, isOverdue) {
+        if (isOverdue && (status === "active" || status === "repaying")) {
+          return '<span class="badge badge-overdue">En Mora</span>';
+        }
+        const map = {
+          pending: ["Pendiente", "badge-pending"],
+          review: ["En revisión", "badge-pending"],
+          approved: ["Aprobado", "badge-approved"],
+          active: ["Desembolsado", "badge-approved"],
+          repaying: ["Pago en verificación", "badge-pending"],
+          paid: ["Pagado", "badge-paid"],
+          rejected: ["Rechazado", "badge-rejected"],
+          unverified: ["Sin verificar", "badge-rejected"]
+        };
+        const item = map[status] || [esc(status || "Pendiente"), "badge-pending"];
+        return '<span class="badge ' + item[1] + '">' + item[0] + "</span>";
+      }
+
+      function updateNetworkHint() {
+        const method = document.getElementById("reqMethod").value;
+        const box = document.getElementById("networkHintBox");
+        if (method === "Binance Pay ID") {
+          box.innerHTML = "<strong>Binance Pay ID:</strong> Ingresa tu ID numérico (8–20 dígitos) o correo registrado en Binance. Transferencia inmediata y sin comisión de red.";
+        } else if (method === "USDT TRC20") {
+          box.innerHTML = "<strong>Red TRON (TRC20):</strong> Verifica que tu dirección empiece con <code>T</code> (34 caracteres). Necesitarás TRX en tu wallet para mover los USDT luego.";
+        } else {
+          box.innerHTML = "<strong>Red BNB Smart Chain (BEP20):</strong> Verifica que tu dirección empiece con <code>0x</code> (42 caracteres) y soporte USDT en BSC.";
+        }
+      }
+
+      function updatePublicSim() {
+        const amt = Number(document.getElementById("pubAmount").value || MIN_LOAN_USDT);
+        const days = Number(document.getElementById("pubDays").value || 15);
+        const rate = RATES[days] || 0.15;
+        const fee = amt * rate;
+        const total = amt + fee;
+
+        document.getElementById("pubAmountLabel").textContent = "$" + amt + " USDT";
+        document.getElementById("pubReceive").textContent = formatUSDT(amt);
+        document.getElementById("pubFee").textContent = formatUSDT(fee);
+        document.getElementById("pubTotal").textContent = formatUSDT(total);
+      }
+
+      function updateRequestSim() {
+        const amt = Number(document.getElementById("reqAmount").value || 0);
+        const max = Number(document.getElementById("reqAmount").max || 200);
+        const days = Number(document.getElementById("reqTerm").value || 15);
+        const rate = RATES[days] || 0.15;
+        const fee = amt * rate;
+        const errEl = document.getElementById("loanFormError");
+
+        document.getElementById("simReqAmt").textContent = formatUSDT(amt);
+        document.getElementById("simReqFee").textContent = formatUSDT(fee);
+        document.getElementById("simReqTotal").textContent = formatUSDT(amt + fee);
+
+        if (amt > max) {
+          errEl.textContent = "El monto excede tu cupo actual ($" + max + " USDT).";
+        } else if (errEl.textContent.startsWith("El monto excede")) {
+          errEl.textContent = "";
+        }
+      }
+
+      function getCurrentUser() {
+        const users = readJSON(LS_USERS, []);
+        if (supabaseClient) {
+          if (!verifiedSupabaseUser) return null;
+          return users.find(function (u) { return u.id === verifiedSupabaseUser.id; }) || null;
+        }
+        const session = readJSON(LS_SESSION, null);
+        if (!session || !session.id) return null;
+        return users.find(function (u) { return u.id === session.id; }) || null;
+      }
+
+      function renderApp() {
+        applySettingsToUI();
+        const user = getCurrentUser();
+        const publicView = document.getElementById("publicView");
+        const userDash = document.getElementById("userDashboard");
+        const adminDash = document.getElementById("adminDashboard");
+
+        const btnLoginNav = document.getElementById("btnLoginNav");
+        const btnRegisterNav = document.getElementById("btnRegisterNav");
+        const btnAdminNav = document.getElementById("btnAdminNav");
+        const btnLogoutNav = document.getElementById("btnLogoutNav");
+
+        if (!user) {
+          publicView.classList.remove("hidden");
+          userDash.classList.add("hidden");
+          adminDash.classList.add("hidden");
+          btnLoginNav.classList.remove("hidden");
+          btnRegisterNav.classList.remove("hidden");
+          btnAdminNav.classList.add("hidden");
+          btnLogoutNav.classList.add("hidden");
+          return;
+        }
+
+        publicView.classList.add("hidden");
+        btnLoginNav.classList.add("hidden");
+        btnRegisterNav.classList.add("hidden");
+        btnLogoutNav.classList.remove("hidden");
+
+        if (isAdminUser(user)) {
+          btnAdminNav.classList.remove("hidden");
+        } else {
+          btnAdminNav.classList.add("hidden");
+        }
+
+        if (adminDash.dataset.active === "1" && isAdminUser(user)) {
+          userDash.classList.add("hidden");
+          adminDash.classList.remove("hidden");
+          renderAdminDashboard();
+        } else {
+          adminDash.classList.add("hidden");
+          userDash.classList.remove("hidden");
+          renderUserDashboard(user);
+        }
+      }
+
+      function renderUserDashboard(user) {
+        document.getElementById("welcomeUser").textContent = "Hola, " + user.name;
+        document.getElementById("userSubline").textContent = user.email + " · Cuenta en Financiera A&V";
+        document.getElementById("kycBadgeWrap").innerHTML = "KYC: " + badgeHTML(user.kycStatus || "unverified", false);
+
+        const rule = getUserCreditRule(user);
+        const loans = readJSON(LS_LOANS, []).filter(function (l) { return l.userId === user.id; });
+        const activeLoans = loans.filter(function (l) {
+          return l.status === "pending" || l.status === "active" || l.status === "repaying";
+        });
+
+        let totalDebtWithMora = 0;
+        let hasOverdue = false;
+        let nextDueText = "Sin cuotas pendientes";
+
+        activeLoans.forEach(function (l) {
+          const fin = evaluateLoanFinancials(l);
+          totalDebtWithMora += fin.totalWithLateFee;
+          if (fin.isOverdue) hasOverdue = true;
+          if (l.dueDate) {
+            nextDueText = "Vence: " + formatDateES(l.dueDate);
+          } else if (l.status === "pending") {
+            nextDueText = "Solicitud en revisión";
+          }
+        });
+
+        const paidOnTimeCount = getUserOnTimePaidLoansCount(user.id);
+        const hasOngoingLoan = activeLoans.length > 0;
+        const isSuspendedByMora = hasSevereHistoricalOverdue(user);
+
+        document.getElementById("reqLimitPill").textContent = "Cupo máx: $" + rule.max + " USDT";
+
+        const reqAmtInput = document.getElementById("reqAmount");
+        reqAmtInput.min = String(MIN_LOAN_USDT);
+        reqAmtInput.max = String(rule.max);
+        if (Number(reqAmtInput.value) > rule.max) {
+          reqAmtInput.value = String(rule.max);
+        }
+        updateRequestSim();
+
+        document.getElementById("kpiTier").textContent = rule.label;
+        document.getElementById("kpiTierSub").textContent = "Tope: $" + rule.max + " USDT";
+
+        if (user.kycStatus !== "approved" || hasOngoingLoan || isSuspendedByMora) {
+          document.getElementById("kpiAvailable").textContent = "$0.00 USDT";
+        } else {
+          document.getElementById("kpiAvailable").textContent = formatUSDT(rule.max);
+        }
+
+        document.getElementById("kpiDebt").textContent = formatUSDT(totalDebtWithMora);
+        document.getElementById("kpiNextDue").textContent = nextDueText;
+        document.getElementById("kpiPaidCount").textContent = String(paidOnTimeCount);
+        document.getElementById("kpiProgressNote").textContent = rule.note;
+
+        const kycNotice = document.getElementById("kycNotice");
+        const kycNoticeTitle = document.getElementById("kycNoticeTitle");
+        const kycNoticeText = document.getElementById("kycNoticeText");
+
+        if (user.kycStatus === "approved") {
+          kycNotice.classList.add("hidden");
+        } else if (user.kycStatus === "review") {
+          kycNotice.classList.remove("hidden");
+          kycNotice.className = "alert alert-warn";
+          kycNoticeTitle.textContent = "Verificación KYC en revisión:";
+          kycNoticeText.textContent = "Tu expediente fue enviado y está siendo validado por administración. Podrás solicitar crédito en cuanto sea aprobado.";
+        } else if (user.kycStatus === "rejected") {
+          kycNotice.classList.remove("hidden");
+          kycNotice.className = "alert alert-danger";
+          kycNoticeTitle.textContent = "Verificación KYC rechazada:";
+          kycNoticeText.textContent = "Revisa tus datos o imagen de documento en la pestaña 'Verificación KYC y Perfil' y vuelve a enviar tu expediente.";
+        } else {
+          kycNotice.classList.remove("hidden");
+          kycNotice.className = "alert alert-warn";
+          kycNoticeTitle.textContent = "Verificación KYC requerida:";
+          kycNoticeText.textContent = "Completa tus datos de identidad, foto de documento y método de cobro Binance para habilitar la solicitud de microcréditos (desde $20 USDT).";
+        }
+
+        document.getElementById("severeMoraNotice").classList.toggle("hidden", !isSuspendedByMora);
+        document.getElementById("activeLoanNotice").classList.toggle("hidden", !hasOngoingLoan);
+        document.getElementById("overdueNotice").classList.toggle("hidden", !hasOverdue);
+        document.getElementById("btnSubmitLoan").disabled =
+          user.kycStatus !== "approved" || hasOngoingLoan || isSuspendedByMora;
+
+        if (user.docType) document.getElementById("kycDocType").value = user.docType;
+        if (user.docNum) document.getElementById("kycDocNum").value = user.docNum;
+        if (user.phone) document.getElementById("kycPhone").value = user.phone;
+        if (user.binance) {
+          document.getElementById("kycBinance").value = user.binance;
+          const reqWalletEl = document.getElementById("reqWallet");
+          if (!walletManuallyEdited && !reqWalletEl.value) {
+            reqWalletEl.value = user.binance;
+          }
+        }
+        if (user.address) document.getElementById("kycAddress").value = user.address;
+
+        const userPhotoWrap = document.getElementById("kycUserPhotoWrap");
+        if (isSafeImgSrc(user.kycPhotoData)) {
+          userPhotoWrap.innerHTML = '<small style="color:var(--muted); display:block; margin-top:0.4rem;">Documento cargado:</small><img class="kyc-preview-img" src="' + esc(user.kycPhotoData) + '" alt="Documento KYC" />';
+        } else if (user.kycPhotoPath) {
+          userPhotoWrap.innerHTML = '<small style="color:var(--success); display:block; margin-top:0.4rem;">✓ Documento cifrado en almacenamiento seguro.</small>';
+        } else {
+          userPhotoWrap.innerHTML = "";
+        }
+
+        const tbody = document.getElementById("userLoansBody");
+        if (loans.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">Aún no tienes solicitudes registradas.</td></tr>';
+        } else {
+          tbody.innerHTML = loans.slice().reverse().map(function (l) {
+            const fin = evaluateLoanFinancials(l);
+            let actionBtn = "—";
+            if (l.status === "active") {
+              actionBtn = '<button type="button" class="btn-success btn-sm" data-repay="' + esc(l.id) + '">Reportar Pago</button>';
+            }
+            const dueStr = l.dueDate ? formatDateES(l.dueDate) : "Al desembolsar";
+            const moraNote = fin.lateFee > 0
+              ? '<br><small style="color:#fca5a5;">+ Mora (' + fin.daysOverdue + 'd): ' + formatUSDT(fin.lateFee) + "</small>"
+              : "";
+
+            return (
+              "<tr>" +
+              "<td>" + esc(formatDateES(l.createdAt)) + "</td>" +
+              "<td>" + esc(dueStr) + "</td>" +
+              "<td>" + formatUSDT(l.amount) + "</td>" +
+              "<td><strong>" + formatUSDT(fin.totalWithLateFee) + "</strong>" + moraNote + "</td>" +
+              "<td>" + esc(l.method) + ": " + esc(l.wallet) + "</td>" +
+              "<td>" + badgeHTML(l.status, fin.isOverdue) + "</td>" +
+              "<td>" + actionBtn + "</td>" +
+              "</tr>"
+            );
+          }).join("");
+        }
+      }
+
+      function renderAdminDashboard() {
+        const users = readJSON(LS_USERS, []);
+        const loans = readJSON(LS_LOANS, []);
+
+        let placed = 0;
+        let receivable = 0;
+        let overdueCount = 0;
+
+        loans.forEach(function (l) {
+          if (l.status === "active" || l.status === "repaying") {
+            const fin = evaluateLoanFinancials(l);
+            placed += Number(l.amount || 0);
+            receivable += fin.totalWithLateFee;
+            if (fin.isOverdue) overdueCount++;
+          }
+        });
+
+        const pendingLoans = loans.filter(function (l) { return l.status === "pending" || l.status === "repaying"; }).length;
+        const pendingKyc = users.filter(function (u) { return u.kycStatus === "review"; }).length;
+
+        document.getElementById("admPlaced").textContent = formatUSDT(placed);
+        document.getElementById("admReceivable").textContent = formatUSDT(receivable);
+        document.getElementById("admPendingLoans").textContent = String(pendingLoans);
+        document.getElementById("admPendingKyc").textContent = overdueCount + " mora / " + pendingKyc + " KYC";
+
+        const loanSearch = (document.getElementById("admLoanSearch").value || "").trim().toLowerCase();
+        const loanFilter = document.getElementById("admLoanFilter").value;
+
+        const filteredLoans = loans.slice().reverse().filter(function (l) {
+          const fin = evaluateLoanFinancials(l);
+          if (loanFilter === "overdue" && !fin.isOverdue) return false;
+          if (loanFilter !== "all" && loanFilter !== "overdue" && l.status !== loanFilter) return false;
+          if (loanSearch) {
+            const hay = (l.userName + " " + l.userEmail + " " + l.wallet + " " + (l.txid || "")).toLowerCase();
+            if (!hay.includes(loanSearch)) return false;
+          }
+          return true;
+        });
+
+        document.getElementById("admLoanCount").textContent = filteredLoans.length + " de " + loans.length + " registros";
+
+        const loansBody = document.getElementById("adminLoansBody");
+        if (filteredLoans.length === 0) {
+          loansBody.innerHTML = '<tr><td colspan="8" style="color:var(--muted);">No hay préstamos que coincidan con el filtro.</td></tr>';
+        } else {
+          loansBody.innerHTML = filteredLoans.map(function (l) {
+            const fin = evaluateLoanFinancials(l);
+            let actions = "";
+            if (l.status === "pending") {
+              actions =
+                '<button type="button" class="btn-success btn-sm" data-adm-loan="approve:' + esc(l.id) + '">Desembolsar</button> ' +
+                '<button type="button" class="btn-danger btn-sm" data-adm-loan="reject:' + esc(l.id) + '">Rechazar</button>';
+            } else if (l.status === "active" || l.status === "repaying") {
+              actions = '<button type="button" class="btn-primary btn-sm" data-adm-loan="paid:' + esc(l.id) + '">Confirmar Pago</button>';
+            } else if (l.status === "paid") {
+              actions = l.paidOnTime === false ? "Pagado (con atraso)" : "Pagado puntual";
+            } else {
+              actions = "Rechazado";
+            }
+
+            const dueStr = l.dueDate ? formatDateES(l.dueDate) : "—";
+            const moraStr = fin.lateFee > 0 ? '<br><small style="color:#fca5a5;">+ Mora: ' + formatUSDT(fin.lateFee) + "</small>" : "";
+            const refStr = l.txid ? esc(l.repayNetwork ? l.repayNetwork + ": " + l.txid : l.txid) : "—";
+
+            return (
+              "<tr>" +
+              "<td><strong>" + esc(l.userName) + "</strong><br><small style='color:var(--muted)'>" + esc(l.userEmail) + "</small></td>" +
+              "<td>" + formatUSDT(l.amount) + "</td>" +
+              "<td><strong>" + formatUSDT(fin.totalWithLateFee) + "</strong>" + moraStr + "</td>" +
+              "<td>" + esc(dueStr) + "</td>" +
+              "<td>" + esc(l.method) + "<br><small>" + esc(l.wallet) + "</small></td>" +
+              "<td><small>" + refStr + "</small></td>" +
+              "<td>" + badgeHTML(l.status, fin.isOverdue) + "</td>" +
+              "<td>" + actions + "</td>" +
+              "</tr>"
+            );
+          }).join("");
+        }
+
+        const userSearch = (document.getElementById("admUserSearch").value || "").trim().toLowerCase();
+        const userFilter = document.getElementById("admUserFilter").value;
+
+        const filteredUsers = users.filter(function (u) {
+          const st = u.kycStatus || "unverified";
+          if (userFilter !== "all" && st !== userFilter) return false;
+          if (userSearch) {
+            const hay = (u.name + " " + u.email + " " + (u.docNum || "") + " " + (u.phone || "")).toLowerCase();
+            if (!hay.includes(userSearch)) return false;
+          }
+          return true;
+        });
+
+        document.getElementById("admUserCount").textContent = filteredUsers.length + " de " + users.length + " clientes";
+
+        const usersBody = document.getElementById("adminUsersBody");
+        if (filteredUsers.length === 0) {
+          usersBody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">No hay clientes que coincidan con el filtro.</td></tr>';
+        } else {
+          usersBody.innerHTML = filteredUsers.map(function (u) {
+            const rule = getUserCreditRule(u);
+            const paidCount = getUserOnTimePaidLoansCount(u.id);
+            let kycBtns = '<button type="button" class="btn-ghost btn-sm" data-view-kyc="' + esc(u.id) + '">Ver KYC</button> ';
+            if (u.kycStatus !== "approved") {
+              kycBtns += '<button type="button" class="btn-success btn-sm" data-adm-kyc="approved:' + esc(u.id) + '">Aprobar</button> ';
+            }
+            if (u.kycStatus === "review") {
+              kycBtns += '<button type="button" class="btn-danger btn-sm" data-adm-kyc="rejected:' + esc(u.id) + '">Rechazar</button> ';
+            }
+            kycBtns += '<button type="button" class="btn-primary btn-sm" data-open-limit="' + esc(u.id) + '">Cupo</button>';
+
+            return (
+              "<tr>" +
+              "<td><strong>" + esc(u.name) + "</strong><br><small style='color:var(--muted)'>" + esc(u.docNum || "Sin documento") + "</small></td>" +
+              "<td>" + esc(u.email) + "<br><small style='color:var(--muted)'>" + esc(u.phone || "Sin teléfono") + "</small></td>" +
+              "<td>" + paidCount + " puntuales</td>" +
+              "<td><strong>" + esc(rule.label) + "</strong></td>" +
+              "<td>" + badgeHTML(u.kycStatus || "unverified", false) + "</td>" +
+              "<td>" + kycBtns + "</td>" +
+              "</tr>"
+            );
+          }).join("");
+        }
+      }
+
+      function openModal(id) {
+        const modal = document.getElementById(id);
+        modal.classList.add("open");
+        const firstInput = modal.querySelector("input:not([type='hidden']), select, button");
+        if (firstInput) firstInput.focus();
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      function closeAllModals() {
+        document.querySelectorAll(".modal-backdrop.open").forEach(function (m) {
+          m.classList.remove("open");
+        });
+      }
+
+      document.querySelectorAll("[data-close]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          closeModal(btn.getAttribute("data-close"));
+        });
+      });
+
+      document.querySelectorAll(".modal-backdrop").forEach(function (backdrop) {
+        backdrop.addEventListener("click", function (e) {
+          if (e.target === backdrop) {
+            backdrop.classList.remove("open");
+          }
+        });
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          closeAllModals();
+        }
+      });
+
+      function setAuthMode(mode) {
+        authMode = mode;
+        document.getElementById("authError").textContent = "";
+        document.getElementById("authForm").reset();
+        if (mode === "register") {
+          document.getElementById("authTitle").textContent = "Crear cuenta en Financiera A&V";
+          document.getElementById("regNameGroup").classList.remove("hidden");
+          document.getElementById("authSubmitBtn").textContent = "Registrarme";
+          document.getElementById("authSwitchLabel").textContent = "¿Ya tienes cuenta?";
+          document.getElementById("btnToggleAuthMode").textContent = "Inicia sesión";
+        } else {
+          document.getElementById("authTitle").textContent = "Iniciar sesión";
+          document.getElementById("regNameGroup").classList.add("hidden");
+          document.getElementById("authSubmitBtn").textContent = "Entrar";
+          document.getElementById("authSwitchLabel").textContent = "¿Aún no tienes cuenta?";
+          document.getElementById("btnToggleAuthMode").textContent = "Regístrate aquí";
+        }
+      }
+
+      document.getElementById("btnLoginNav").addEventListener("click", function () {
+        setAuthMode("login");
+        openModal("authModal");
+      });
+      document.getElementById("btnLoginHero").addEventListener("click", function () {
+        setAuthMode("login");
+        openModal("authModal");
+      });
+      document.getElementById("btnRegisterNav").addEventListener("click", function () {
+        setAuthMode("register");
+        openModal("authModal");
+      });
+      document.getElementById("btnRegisterHero").addEventListener("click", function () {
+        setAuthMode("register");
+        openModal("authModal");
+      });
+      document.getElementById("btnToggleAuthMode").addEventListener("click", function () {
+        setAuthMode(authMode === "login" ? "register" : "login");
+      });
+
+      document.getElementById("authForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const errEl = document.getElementById("authError");
+        const submitBtn = document.getElementById("authSubmitBtn");
+        errEl.textContent = "";
+
+        const name = document.getElementById("authName").value.trim();
+        const email = document.getElementById("authEmail").value.trim().toLowerCase();
+        const pass = document.getElementById("authPass").value;
+
+        if (!email || !email.includes("@")) {
+          errEl.textContent = "Ingresa un correo electrónico válido.";
+          return;
+        }
+        if (!pass || pass.length < 8) {
+          errEl.textContent = "La contraseña debe tener al menos 8 caracteres.";
+          return;
+        }
+
+        submitBtn.disabled = true;
+        try {
+          if (authMode === "register") {
+            if (!name) {
+              errEl.textContent = "Por favor escribe tu nombre y apellido.";
+              return;
+            }
+
+            if (supabaseClient) {
+              const res = await supabaseClient.auth.signUp({
+                email: email,
+                password: pass,
+                options: { data: { full_name: name } }
+              });
+              if (res.error) {
+                errEl.textContent = res.error.message || "Error al registrar en Supabase.";
+                return;
+              }
+              await syncFromSupabase();
+              if (!verifiedSupabaseUser) {
+                showToast("Cuenta creada. Revisa tu correo para confirmar antes de iniciar sesión.", "success");
+                setAuthMode("login");
+                return;
+              }
+              walletManuallyEdited = false;
+              closeModal("authModal");
+              showToast("Bienvenido a Financiera A&V", "success");
+              renderApp();
+              return;
+            }
+
+            const users = readJSON(LS_USERS, []);
+            if (users.some(function (u) { return u.email === email; })) {
+              errEl.textContent = "Este correo ya está registrado. Inicia sesión.";
+              return;
+            }
+            const passHash = await hashPassword(pass);
+            const newUser = {
+              id: "usr_" + Date.now(),
+              name: name,
+              email: email,
+              passwordHash: passHash,
+              role: ADMIN_EMAILS.includes(email) ? "admin" : "client",
+              kycStatus: "unverified",
+              customLimitType: "auto",
+              customLimitAmount: null,
+              createdAt: new Date().toISOString()
+            };
+            users.push(newUser);
+            writeJSON(LS_USERS, users);
+            writeJSON(LS_SESSION, { id: newUser.id });
+            walletManuallyEdited = false;
+            closeModal("authModal");
+            if (isAdminUser(newUser)) {
+              document.getElementById("adminDashboard").dataset.active = "1";
+            }
+            showToast("Cuenta creada correctamente.", "success");
+            renderApp();
+          } else {
+            if (supabaseClient) {
+              const res = await supabaseClient.auth.signInWithPassword({ email: email, password: pass });
+              if (res.error) {
+                errEl.textContent = "Correo o contraseña incorrectos.";
+                return;
+              }
+              await syncFromSupabase();
+              const sbUser = getCurrentUser();
+              walletManuallyEdited = false;
+              closeModal("authModal");
+              if (sbUser && isAdminUser(sbUser)) {
+                document.getElementById("adminDashboard").dataset.active = "1";
+              }
+              showToast("Sesión iniciada correctamente.", "success");
+              renderApp();
+              return;
+            }
+
+            const passHash = await hashPassword(pass);
+            const users = readJSON(LS_USERS, []);
+            const found = users.find(function (u) {
+              return u.email === email && u.passwordHash === passHash;
+            });
+            if (!found) {
+              errEl.textContent = "Correo o contraseña incorrectos.";
+              return;
+            }
+            writeJSON(LS_SESSION, { id: found.id });
+            walletManuallyEdited = false;
+            closeModal("authModal");
+            if (isAdminUser(found)) {
+              document.getElementById("adminDashboard").dataset.active = "1";
+            }
+            showToast("Sesión iniciada correctamente.", "success");
+            renderApp();
+          }
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
+      document.getElementById("btnLogoutNav").addEventListener("click", async function () {
+        if (supabaseClient) {
+          try { await supabaseClient.auth.signOut(); } catch (e) {}
+        }
+        verifiedSupabaseUser = null;
+        localStorage.removeItem(LS_SESSION);
+        document.getElementById("adminDashboard").dataset.active = "0";
+        walletManuallyEdited = false;
+        showToast("Sesión cerrada.", "info");
+        renderApp();
+      });
+
+      document.getElementById("btnAdminNav").addEventListener("click", function () {
+        const adm = document.getElementById("adminDashboard");
+        adm.dataset.active = adm.dataset.active === "1" ? "0" : "1";
+        renderApp();
+      });
+
+      document.getElementById("btnBackToClient").addEventListener("click", function () {
+        document.getElementById("adminDashboard").dataset.active = "0";
+        renderApp();
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.getElementById("loanFormError").textContent = "";
+          document.getElementById("kycFormMsg").textContent = "";
+          document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          const target = btn.getAttribute("data-tab");
+          ["tabRequest", "tabLoans", "tabKyc"].forEach(function (id) {
+            document.getElementById(id).classList.toggle("hidden", id !== target);
+          });
+        });
+      });
+
+      document.getElementById("reqWallet").addEventListener("input", function () {
+        walletManuallyEdited = true;
+      });
+
+      function compressImageToBlobAndDataUrl(file) {
+        return new Promise(function (resolve) {
+          if (!file) return resolve(null);
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const img = new Image();
+            img.onload = function () {
+              const canvas = document.createElement("canvas");
+              const maxW = 840;
+              const scale = img.width > maxW ? maxW / img.width : 1;
+              canvas.width = Math.round(img.width * scale);
+              canvas.height = Math.round(img.height * scale);
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+              canvas.toBlob(function (blob) {
+                resolve({ blob: blob, dataUrl: dataUrl });
+              }, "image/jpeg", 0.78);
+            };
+            img.onerror = function () { resolve(null); };
+            img.src = ev.target.result;
+          };
+          reader.onerror = function () { resolve(null); };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      document.getElementById("kycForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const user = getCurrentUser();
+        if (!user) return;
+
+        const msg = document.getElementById("kycFormMsg");
+        const submitBtn = document.getElementById("btnSubmitKyc");
+        msg.textContent = "";
+
+        const docNum = document.getElementById("kycDocNum").value.trim();
+        const phone = document.getElementById("kycPhone").value.trim();
+        const binance = document.getElementById("kycBinance").value.trim();
+        const address = document.getElementById("kycAddress").value.trim();
+        const photoInput = document.getElementById("kycDocPhoto");
+        const photoFile = photoInput.files && photoInput.files[0] ? photoInput.files[0] : null;
+
+        if (!docNum || !phone || !binance || !address) {
+          msg.className = "msg-error";
+          msg.textContent = "Completa todos los campos obligatorios de identidad y contacto.";
+          return;
+        }
+
+        if (!photoFile && !user.kycPhotoPath && !user.kycPhotoData) {
+          msg.className = "msg-error";
+          msg.textContent = "Debes adjuntar una foto de tu documento o selfie para validar tu KYC.";
+          return;
+        }
+
+        submitBtn.disabled = true;
+        try {
+          const users = readJSON(LS_USERS, []);
+          const idx = users.findIndex(function (u) { return u.id === user.id; });
+          if (idx === -1) return;
+
+          const prevUser = Object.assign({}, users[idx]);
+
+          if (photoFile) {
+            const processed = await compressImageToBlobAndDataUrl(photoFile);
+            if (!processed) {
+              msg.className = "msg-error";
+              msg.textContent = "No se pudo procesar la imagen seleccionada.";
+              return;
+            }
+
+            if (supabaseClient && processed.blob) {
+              const filePath = user.id + "/kyc_" + Date.now() + ".jpg";
+              const upRes = await supabaseClient.storage
+                .from(KYC_BUCKET)
+                .upload(filePath, processed.blob, { contentType: "image/jpeg", upsert: true });
+
+              if (upRes.error) {
+                msg.className = "msg-error";
+                msg.textContent = "Error subiendo documento KYC a Storage: " + upRes.error.message;
+                return;
+              }
+              users[idx].kycPhotoPath = filePath;
+              users[idx].kycPhotoData = "";
+            } else {
+              users[idx].kycPhotoData = processed.dataUrl;
+            }
+          }
+
+          users[idx].docType = document.getElementById("kycDocType").value;
+          users[idx].docNum = docNum;
+          users[idx].phone = phone;
+          users[idx].binance = binance;
+          users[idx].address = address;
+          if (users[idx].kycStatus !== "approved") {
+            users[idx].kycStatus = "review";
+          }
+
+          const ok = await sbUpsertProfile(users[idx]);
+          if (!ok) {
+            users[idx] = prevUser;
+            writeJSON(LS_USERS, users);
+            return;
+          }
+
+          writeJSON(LS_USERS, users);
+          photoInput.value = "";
+          msg.className = "msg-success";
+          msg.textContent = "Expediente KYC enviado correctamente. En revisión por administración.";
+          showToast("KYC guardado y enviado a revisión.", "success");
+          renderApp();
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
+      document.getElementById("loanRequestForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const errEl = document.getElementById("loanFormError");
+        const submitBtn = document.getElementById("btnSubmitLoan");
+        errEl.textContent = "";
+
+        const user = getCurrentUser();
+        if (!user) return;
+
+        if (user.kycStatus !== "approved") {
+          errEl.textContent = "Debes tener tu verificación KYC aprobada antes de solicitar un préstamo.";
+          return;
+        }
+
+        if (hasSevereHistoricalOverdue(user)) {
+          errEl.textContent = "Tu cupo está suspendido por historial de mora superior a 7 días.";
+          return;
+        }
+
+        const loans = readJSON(LS_LOANS, []);
+        const hasOngoingLoan = loans.some(function (l) {
+          return l.userId === user.id && (l.status === "pending" || l.status === "active" || l.status === "repaying");
+        });
+
+        if (hasOngoingLoan) {
+          errEl.textContent = "Ya tienes una solicitud o préstamo activo. Debes pagarlo antes de pedir otro.";
+          return;
+        }
+
+        const amount = Number(document.getElementById("reqAmount").value);
+        const term = Number(document.getElementById("reqTerm").value);
+        const method = document.getElementById("reqMethod").value;
+        const wallet = document.getElementById("reqWallet").value.trim();
+        const rule = getUserCreditRule(user);
+
+        if (!Number.isFinite(amount) || amount < MIN_LOAN_USDT) {
+          errEl.textContent = "El monto mínimo es $" + MIN_LOAN_USDT + " USDT.";
+          return;
+        }
+
+        if (amount > rule.max) {
+          errEl.textContent = "Tu cupo actual permite hasta $" + rule.max + " USDT. Cumple tus pagos puntuales para subir de nivel.";
+          return;
+        }
+
+        if (!wallet) {
+          errEl.textContent = "Indica tu Binance Pay ID, correo o dirección de wallet USDT.";
+          return;
+        }
+
+        if (method === "Binance Pay ID") {
+          const isNumericId = /^\d{8,20}$/.test(wallet);
+          const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(wallet);
+          if (!isNumericId && !isEmail) {
+            errEl.textContent = "Ingresa un Binance Pay ID numérico (8–20 dígitos) o un correo electrónico válido.";
+            return;
+          }
+        } else if (method === "USDT TRC20" && !/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(wallet)) {
+          errEl.textContent = "La dirección TRC20 debe empezar por 'T' y tener 34 caracteres válidos.";
+          return;
+        } else if (method === "USDT BEP20" && !/^0x[a-fA-F0-9]{40}$/.test(wallet)) {
+          errEl.textContent = "La dirección BEP20 debe empezar por '0x' y tener 42 caracteres válidos.";
+          return;
+        }
+
+        submitBtn.disabled = true;
+        try {
+          const rate = RATES[term] || 0.15;
+          const total = Number((amount + amount * rate).toFixed(2));
+          const loanId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ("loan_" + Date.now());
+
+          const newLoan = {
+            id: loanId,
+            userId: user.id,
+            userName: user.name,
+            userEmail: user.email,
+            amount: amount,
+            term: term,
+            total: total,
+            lateFee: 0,
+            finalTotalPaid: null,
+            method: method,
+            wallet: wallet,
+            status: "pending",
+            createdAt: new Date().toISOString()
+          };
+
+          const ok = await sbUpsertLoan(newLoan);
+          if (!ok) return;
+
+          loans.push(newLoan);
+          writeJSON(LS_LOANS, loans);
+          await logAuditEvent(newLoan.id, user.id, "loan_requested", { amount: amount, term: term, method: method });
+          showToast("Solicitud enviada correctamente.", "success");
+          renderApp();
+          document.querySelector('[data-tab="tabLoans"]').click();
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
+      const limitTypeSelect = document.getElementById("limitType");
+      limitTypeSelect.addEventListener("change", function () {
+        document.getElementById("customAmountGroup").classList.toggle("hidden", limitTypeSelect.value !== "custom");
+      });
+
+      document.getElementById("customLimitForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const actor = getCurrentUser();
+        if (!isAdminUser(actor)) return;
+
+        const userId = document.getElementById("limitUserId").value;
+        const type = document.getElementById("limitType").value;
+        const amt = Number(document.getElementById("customAmountInput").value);
+        const errEl = document.getElementById("limitError");
+        errEl.textContent = "";
+
+        if (type === "custom" && (!amt || amt < MIN_LOAN_USDT)) {
+          errEl.textContent = "Ingresa un monto igual o mayor a $" + MIN_LOAN_USDT + " USDT.";
+          return;
+        }
+
+        const users = readJSON(LS_USERS, []);
+        const idx = users.findIndex(function (u) { return u.id === userId; });
+        if (idx !== -1) {
+          const updated = Object.assign({}, users[idx], {
+            customLimitType: type,
+            customLimitAmount: type === "custom" ? amt : null
+          });
+          const ok = await sbUpsertProfile(updated);
+          if (!ok) return;
+          users[idx] = updated;
+          writeJSON(LS_USERS, users);
+          showToast("Cupo actualizado para " + users[idx].name, "success");
+        }
+
+        closeModal("customLimitModal");
+        renderApp();
+      });
+
+      document.getElementById("btnOpenSettings").addEventListener("click", function () {
+        const cfg = getOfficialSettings();
+        document.getElementById("setPayId").value = cfg.binancePayId;
+        document.getElementById("setTrc20").value = cfg.trc20Wallet;
+        document.getElementById("setBep20").value = cfg.bep20Wallet;
+        document.getElementById("setWhatsapp").value = cfg.supportWhatsapp;
+        document.getElementById("settingsError").textContent = "";
+        openModal("settingsModal");
+      });
+
+      document.getElementById("settingsForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const actor = getCurrentUser();
+        if (!isAdminUser(actor)) return;
+
+        const nextCfg = {
+          binancePayId: document.getElementById("setPayId").value.trim(),
+          trc20Wallet: document.getElementById("setTrc20").value.trim(),
+          bep20Wallet: document.getElementById("setBep20").value.trim(),
+          supportWhatsapp: document.getElementById("setWhatsapp").value.trim()
+        };
+
+        if (supabaseClient) {
+          const { error } = await supabaseClient.from("app_settings").upsert({
+            id: 1,
+            binance_pay_id: nextCfg.binancePayId,
+            trc20_wallet: nextCfg.trc20Wallet,
+            bep20_wallet: nextCfg.bep20Wallet,
+            support_whatsapp: nextCfg.supportWhatsapp
+          });
+          if (error) {
+            document.getElementById("settingsError").textContent = error.message;
+            return;
+          }
+        }
+        writeJSON(LS_SETTINGS, nextCfg);
+        closeModal("settingsModal");
+        applySettingsToUI();
+        showToast("Cuentas oficiales actualizadas.", "success");
+      });
+
+      document.getElementById("btnCopyDest").addEventListener("click", async function () {
+        const text = document.getElementById("officialDestinationDisplay").textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("Copiado al portapapeles.", "success");
+        } catch (e) {
+          showToast("No se pudo copiar automáticamente.", "error");
+        }
+      });
+
+      document.addEventListener("click", async function (e) {
+        const repayId = e.target.getAttribute("data-repay");
+        if (repayId) {
+          const loans = readJSON(LS_LOANS, []);
+          const loan = loans.find(function (l) { return l.id === repayId; });
+          if (loan) {
+            const fin = evaluateLoanFinancials(loan);
+            document.getElementById("repayLoanId").value = repayId;
+            document.getElementById("repayTotalDue").textContent = formatUSDT(fin.totalWithLateFee);
+            document.getElementById("repayTxid").value = "";
+            document.getElementById("repayError").textContent = "";
+            updateRepayDestinationDisplay();
+            openModal("repayModal");
+          }
+        }
+
+        const admLoan = e.target.getAttribute("data-adm-loan");
+        if (admLoan) {
+          const actor = getCurrentUser();
+          if (!isAdminUser(actor)) return;
+
+          const sepIdx = admLoan.indexOf(":");
+          const action = admLoan.slice(0, sepIdx);
+          const loanId = admLoan.slice(sepIdx + 1);
+          const loans = readJSON(LS_LOANS, []);
+          const idx = loans.findIndex(function (l) { return l.id === loanId; });
+          if (idx !== -1) {
+            const nextLoan = Object.assign({}, loans[idx]);
+            if (action === "approve") {
+              const now = new Date();
+              const due = new Date(now.getTime() + Number(nextLoan.term || 15) * 24 * 60 * 60 * 1000);
+              nextLoan.status = "active";
+              nextLoan.disbursedAt = now.toISOString();
+              nextLoan.dueDate = due.toISOString();
+            }
+            if (action === "reject") {
+              nextLoan.status = "rejected";
+            }
+            if (action === "paid") {
+              const fin = evaluateLoanFinancials(nextLoan);
+              nextLoan.status = "paid";
+              nextLoan.paidAt = new Date().toISOString();
+              nextLoan.paidOnTime = !fin.isOverdue;
+              nextLoan.lateFee = fin.lateFee;
+              nextLoan.finalTotalPaid = fin.totalWithLateFee;
+            }
+            const ok = await sbUpsertLoan(nextLoan);
+            if (!ok) return;
+            loans[idx] = nextLoan;
+            writeJSON(LS_LOANS, loans);
+            await logAuditEvent(loanId, actor.id, "admin_" + action, { status: nextLoan.status });
+            showToast("Estado de préstamo actualizado.", "success");
+            renderApp();
+          }
+        }
+
+        const admKyc = e.target.getAttribute("data-adm-kyc");
+        if (admKyc) {
+          const actor = getCurrentUser();
+          if (!isAdminUser(actor)) return;
+
+          const sepIdx = admKyc.indexOf(":");
+          const status = admKyc.slice(0, sepIdx);
+          const userId = admKyc.slice(sepIdx + 1);
+          const users = readJSON(LS_USERS, []);
+          const idx = users.findIndex(function (u) { return u.id === userId; });
+          if (idx !== -1) {
+            const updated = Object.assign({}, users[idx], { kycStatus: status });
+            const ok = await sbUpsertProfile(updated);
+            if (!ok) return;
+            users[idx] = updated;
+            writeJSON(LS_USERS, users);
+            showToast("KYC marcado como " + status + ".", "success");
+            renderApp();
+          }
+        }
+
+        const viewKycId = e.target.getAttribute("data-view-kyc");
+        if (viewKycId) {
+          const actor = getCurrentUser();
+          if (!isAdminUser(actor)) return;
+
+          const users = readJSON(LS_USERS, []);
+          const target = users.find(function (u) { return u.id === viewKycId; });
+          if (target) {
+            let signedUrl = null;
+            if (supabaseClient && target.kycPhotoPath) {
+              const signRes = await supabaseClient.storage
+                .from(KYC_BUCKET)
+                .createSignedUrl(target.kycPhotoPath, 300);
+              if (!signRes.error && signRes.data) {
+                signedUrl = signRes.data.signedUrl;
+              }
+            }
+
+            const imgSrc = signedUrl || target.kycPhotoData;
+            const photoHtml = isSafeImgSrc(imgSrc)
+              ? '<div><strong>Documento / Selfie:</strong><img class="kyc-preview-img" src="' + esc(imgSrc) + '" alt="KYC" /></div>'
+              : '<div style="color:var(--muted);">No hay imagen disponible para este expediente.</div>';
+
+            document.getElementById("viewKycDetails").innerHTML =
+              "<div><strong>Cliente:</strong> " + esc(target.name) + "</div>" +
+              "<div><strong>Correo:</strong> " + esc(target.email) + "</div>" +
+              "<div><strong>Documento:</strong> " + esc(target.docType || "—") + " · " + esc(target.docNum || "—") + "</div>" +
+              "<div><strong>WhatsApp:</strong> " + esc(target.phone || "—") + "</div>" +
+              "<div><strong>Binance ID:</strong> " + esc(target.binance || "—") + "</div>" +
+              "<div><strong>Dirección:</strong> " + esc(target.address || "—") + "</div>" +
+              photoHtml;
+            openModal("viewKycModal");
+          }
+        }
+
+        const openLimitId = e.target.getAttribute("data-open-limit");
+        if (openLimitId) {
+          const actor = getCurrentUser();
+          if (!isAdminUser(actor)) return;
+
+          const users = readJSON(LS_USERS, []);
+          const target = users.find(function (u) { return u.id === openLimitId; });
+          if (target) {
+            document.getElementById("limitUserId").value = target.id;
+            document.getElementById("limitTargetUser").textContent = "Cliente: " + target.name + " (" + target.email + ")";
+            const curType = target.customLimitType || "auto";
+            limitTypeSelect.value = curType;
+            document.getElementById("customAmountGroup").classList.toggle("hidden", curType !== "custom");
+            document.getElementById("customAmountInput").value = target.customLimitAmount || 100;
+            document.getElementById("limitError").textContent = "";
+            openModal("customLimitModal");
+          }
+        }
+      });
+
+      document.getElementById("repayForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const user = getCurrentUser();
+        if (!user) return;
+
+        const loanId = document.getElementById("repayLoanId").value;
+        const network = document.getElementById("repayNetwork").value;
+        const txid = document.getElementById("repayTxid").value.trim();
+        const errEl = document.getElementById("repayError");
+        const submitBtn = document.getElementById("btnSubmitRepay");
+        errEl.textContent = "";
+
+        if (network === "Binance Pay" && !/^\d{8,20}$/.test(txid)) {
+          errEl.textContent = "El ID de orden de Binance Pay debe contener entre 8 y 20 dígitos numéricos.";
+          return;
+        }
+        if (network === "USDT TRC20" && !/^[a-fA-F0-9]{64}$/.test(txid)) {
+          errEl.textContent = "El hash TXID de TRC20 debe tener exactamente 64 caracteres hexadecimales.";
+          return;
+        }
+        if (network === "USDT BEP20" && !/^0x[a-fA-F0-9]{64}$/.test(txid)) {
+          errEl.textContent = "El hash TXID de BEP20 debe empezar por '0x' seguido de 64 caracteres hexadecimales.";
+          return;
+        }
+
+        submitBtn.disabled = true;
+        try {
+          const loans = readJSON(LS_LOANS, []);
+          const idx = loans.findIndex(function (l) { return l.id === loanId; });
+          if (idx !== -1) {
+            const nextLoan = Object.assign({}, loans[idx], {
+              txid: txid,
+              repayNetwork: network,
+              reportedAt: new Date().toISOString(),
+              status: "repaying"
+            });
+            const ok = await sbUpsertLoan(nextLoan);
+            if (!ok) return;
+            loans[idx] = nextLoan;
+            writeJSON(LS_LOANS, loans);
+            await logAuditEvent(loanId, user.id, "repayment_reported", { network: network, txid: txid });
+            showToast("Comprobante enviado. La mora queda congelada mientras se verifica.", "success");
+          }
+          closeModal("repayModal");
+          renderApp();
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
+      document.getElementById("pubAmount").addEventListener("input", updatePublicSim);
+      document.getElementById("pubDays").addEventListener("change", updatePublicSim);
+      document.getElementById("reqAmount").addEventListener("input", updateRequestSim);
+      document.getElementById("reqTerm").addEventListener("change", updateRequestSim);
+      document.getElementById("reqMethod").addEventListener("change", updateNetworkHint);
+      document.getElementById("repayNetwork").addEventListener("change", updateRepayDestinationDisplay);
+
+      document.getElementById("admLoanSearch").addEventListener("input", renderAdminDashboard);
+      document.getElementById("admLoanFilter").addEventListener("change", renderAdminDashboard);
+      document.getElementById("admUserSearch").addEventListener("input", renderAdminDashboard);
+      document.getElementById("admUserFilter").addEventListener("change", renderAdminDashboard);
+
+      (function setupPWA() {
+        const manifest = {
+          name: "Financiera A&V — Microcréditos USDT",
+          short_name: "Financiera A&V",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#070d19",
+          theme_color: "#0b1120",
+          icons: [
+            {
+              src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230b1120'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%2338bdf8' font-family='Arial,sans-serif' font-size='190' font-weight='bold'%3EA%26V%3C/text%3E%3C/svg%3E",
+              sizes: "512x512",
+              type: "image/svg+xml",
+              purpose: "any maskable"
+            }
+          ]
+        };
+        try {
+          const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+          const link = document.createElement("link");
+          link.rel = "manifest";
+          link.href = URL.createObjectURL(blob);
+          document.head.appendChild(link);
+        } catch (e) {}
+
+        window.addEventListener("beforeinstallprompt", function (e) {
+          e.preventDefault();
+          deferredPrompt = e;
+          document.getElementById("btnInstallApp").classList.remove("hidden");
+        });
+
+        document.getElementById("btnInstallApp").addEventListener("click", async function () {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          document.getElementById("btnInstallApp").classList.add("hidden");
+        });
+      })();
+
+      (async function bootstrap() {
+        await initSupabase();
+        updatePublicSim();
+        updateRequestSim();
+        updateNetworkHint();
+        renderApp();
+      })();
+    })();
+  </script>
+</body>
+</html>
